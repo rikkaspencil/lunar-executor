@@ -1,0 +1,38 @@
+# Changelog
+
+## v0.4.0
+
+Added
+- engine signal bridge: getconnections, getconnection, firesignal, fireclickdetector, fireproximityprompt, firetouchinterest, getcallbackvalue
+- WebSocket bridge with real WinHTTP upgrade, Send, Close, OnOpen, OnMessage, OnClose, OnError
+- Drawing bridge with Line, Square, Circle, Triangle, Quad, Text and a real ImGui render pass
+- GC and debug bridge: getgc, getreg, getupvalues, getupvalue, setupvalue, getconstants, getconstant, setconstant, filtergc
+- Madium-style UI shell behind ui.txt, Inter and JetBrains Mono font loading, window geometry from the extracted reference
+- progress roadmap, eUNC history log and raw evidence files
+
+Changed
+- capability resolver override and thread security hook now live in the engine VM path
+- HttpService client gate enabled through the real +0xA8 flag
+- UI palette corrected to the extracted Madium tokens
+
+Fixed
+- engine string arguments read from the inline TString buffer
+- native loadstring no longer shadowed by the C loader
+- SetProtoConstant signature mismatch blocking the GC bridge link
+
+## v0.3.0
+
+Added
+- engine environment C bridge (identity, http, filesystem, base64, clipboard, closures)
+- real eUNC runs recorded in docs/eunc/history.jsonl
+- UI plan and asset reference docs
+
+## v0.2.0
+
+Added
+- Infinite Yield runs in the engine VM with 464 commands and its GUI badge rendered
+
+## v0.1.0
+
+Added
+- sanitized public repository, module and CLI snapshot

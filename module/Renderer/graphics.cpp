@@ -1,6 +1,7 @@
 ﻿#include "graphics.h"
 #include "ui/ui.h"
 #include "ui/ui_settings.h"
+#include <RBX/EngineBridge/BridgeSurface.hpp>
 
 #include <imgui/addons/imgui_notify.h>
 
@@ -11,6 +12,135 @@ std::unique_ptr<module::core::graphics::c_graphics> graphics = std::make_unique<
 
 float module::core::graphics::c_graphics::dpi_scale = 1.0f;
 bool module::core::graphics::c_graphics::show_ui = false;
+
+#include <string>
+
+namespace
+{
+    std::string module_dir()
+    {
+        HMODULE module_handle = nullptr;
+        GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                           reinterpret_cast<LPCSTR>(&module_dir), &module_handle);
+        char path[MAX_PATH]{};
+        GetModuleFileNameA(module_handle, path, MAX_PATH);
+        std::string full(path);
+        const auto slash = full.find_last_of("\\/");
+        return slash == std::string::npos ? std::string() : full.substr(0, slash);
+    }
+
+    void gflog(const char* fmt, ...)
+    {
+        char buffer[512]{};
+        va_list args;
+        va_start(args, fmt);
+        vsnprintf(buffer, sizeof(buffer), fmt, args);
+        va_end(args);
+        std::string path = module_dir() + "\\graphics-init.log";
+        FILE* file = nullptr;
+        if (fopen_s(&file, path.c_str(), "a") == 0 && file)
+        {
+            fprintf(file, "%s\n", buffer);
+            fclose(file);
+        }
+    }
+
+    bool readable(uintptr_t address, size_t size)
+    {
+        if (address < 0x10000 || address > 0x7FFFFFFFFFFFULL) return false;
+        MEMORY_BASIC_INFORMATION info{};
+        if (!VirtualQuery(reinterpret_cast<void*>(address), &info, sizeof(info))) return false;
+        if (info.State != MEM_COMMIT) return false;
+        if (info.Protect & (PAGE_NOACCESS | PAGE_GUARD)) return false;
+        return reinterpret_cast<uintptr_t>(info.BaseAddress) + info.RegionSize >= address + size;
+    }
+
+    bool vtable_in(void* object, const char* module_name)
+    {
+        __try
+        {
+            if (!object) return false;
+            void* vtable = *reinterpret_cast<void**>(object);
+            if (!vtable) return false;
+            HMODULE module_handle = GetModuleHandleA(module_name);
+            if (!module_handle) return false;
+            auto base = reinterpret_cast<unsigned char*>(module_handle);
+            auto dos = reinterpret_cast<IMAGE_DOS_HEADER*>(base);
+            auto nt = reinterpret_cast<IMAGE_NT_HEADERS*>(base + dos->e_lfanew);
+            auto address = reinterpret_cast<unsigned char*>(vtable);
+            return address >= base && address < base + nt->OptionalHeader.SizeOfImage;
+        }
+        __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
+    }
+
+    IDXGISwapChain* find_swapchain_heuristic(uintptr_t render_job)
+    {
+        int views = 0, devices = 0, chains = 0;
+        __try
+        {
+            for (uintptr_t view_off = 0; view_off < 0x600; view_off += 8)
+            {
+                if (!readable(render_job + view_off, 8)) continue;
+                uintptr_t view = *reinterpret_cast<uintptr_t*>(render_job + view_off);
+                if (view < 0x10000 || view > 0x7FFFFFFFFFFFULL) continue;
+                if (view & 7) continue;
+                ++views;
+                for (uintptr_t dev_off = 0; dev_off < 0x800; dev_off += 8)
+                {
+                    if (!readable(view + dev_off, 8)) continue;
+                    uintptr_t device = *reinterpret_cast<uintptr_t*>(view + dev_off);
+                    if (device < 0x10000 || device > 0x7FFFFFFFFFFFULL) continue;
+                    if (!vtable_in(reinterpret_cast<void*>(device), "d3d11.dll")) continue;
+                    ++devices;
+                    for (uintptr_t sc_off = 0; sc_off < 0x20000; sc_off += 8)
+                    {
+                        if (!readable(device + sc_off, 8)) continue;
+                        uintptr_t candidate = *reinterpret_cast<uintptr_t*>(device + sc_off);
+                        if (candidate < 0x10000 || candidate > 0x7FFFFFFFFFFFULL) continue;
+                        if (!vtable_in(reinterpret_cast<void*>(candidate), "dxgi.dll")) continue;
+                        ++chains;
+                        auto* chain = reinterpret_cast<IDXGISwapChain*>(candidate);
+                        DXGI_SWAP_CHAIN_DESC desc{};
+                        if (SUCCEEDED(chain->GetDesc(&desc)) && desc.OutputWindow)
+                        {
+                            gflog("graphics: heuristic view_off=0x%llX device_off=0x%llX swapchain_off=0x%llX", view_off, dev_off, sc_off);
+                            return chain;
+                        }
+                    }
+                }
+            }
+        }
+        __except (EXCEPTION_EXECUTE_HANDLER) { gflog("graphics: heuristic fault views=%d devices=%d chains=%d", views, devices, chains); return nullptr; }
+        gflog("graphics: heuristic scan views=%d devices=%d chains=%d job=0x%llX dxgi=0x%llX d3d11=0x%llX", views, devices, chains, render_job,
+              reinterpret_cast<unsigned long long>(GetModuleHandleA("dxgi.dll")),
+              reinterpret_cast<unsigned long long>(GetModuleHandleA("d3d11.dll")));
+        return nullptr;
+    }
+
+    void load_ui_fonts(float dpi, ImFontConfig* base)
+    {
+        ImGuiIO& io = ImGui::GetIO();
+        const std::string dir = module_dir() + "\\Resources\\fonts";
+        const std::string inter = dir + "\\Inter.ttf";
+        const std::string mono = dir + "\\JetBrainsMono.ttf";
+
+        ImFontConfig cfg = *base;
+        cfg.MergeMode = false;
+        if (GetFileAttributesA(inter.c_str()) != INVALID_FILE_ATTRIBUTES)
+            io.Fonts->AddFontFromFileTTF(inter.c_str(), 14.0f * dpi, &cfg);
+        else
+            io.Fonts->AddFontDefault(&cfg);
+
+        ImFontConfig mono_cfg;
+        mono_cfg.OversampleH = 1;
+        mono_cfg.OversampleV = 1;
+        mono_cfg.PixelSnapH = true;
+        if (GetFileAttributesA(mono.c_str()) != INVALID_FILE_ATTRIBUTES)
+            io.Fonts->AddFontFromFileTTF(mono.c_str(), 13.0f * dpi, &mono_cfg);
+    }
+}
+
+
 
 ID3D11Device* module::core::graphics::c_graphics::get_device()
 {
@@ -51,15 +181,24 @@ void module::core::graphics::c_graphics::initialize()
         }
     }
 
+    gflog("graphics: render job=%d", render_job ? 1 : 0);
     if (!render_job) return;
 
-    uintptr_t render_view = *reinterpret_cast<uintptr_t*>(render_job + Offsets::Render::RenderJobToRenderView);
+    gflog("graphics: job=0x%llX q0=0x%llX q1=0x%llX q2=0x%llX", render_job,
+          *reinterpret_cast<unsigned long long*>(render_job),
+          *reinterpret_cast<unsigned long long*>(render_job + 8),
+          *reinterpret_cast<unsigned long long*>(render_job + 16));
+    swapchain = find_swapchain_heuristic(render_job);
+    gflog("graphics: heuristic=%d", swapchain ? 1 : 0);
+    uintptr_t render_view = swapchain ? 1 : *reinterpret_cast<uintptr_t*>(render_job + Offsets::Render::RenderJobToRenderView);
     if (!render_view) return;
 
-    uintptr_t device_d3d11 = *reinterpret_cast<uintptr_t*>(render_view + Offsets::Render::RenderViewToRobloxDevice);
+    uintptr_t device_d3d11 = swapchain ? 1 : *reinterpret_cast<uintptr_t*>(render_view + Offsets::Render::RenderViewToRobloxDevice);
     if (!device_d3d11) return;
 
-    swapchain = *reinterpret_cast<IDXGISwapChain**>(device_d3d11 + Offsets::Render::RobloxDeviceToSwapChain);
+    if (!swapchain)
+        swapchain = *reinterpret_cast<IDXGISwapChain**>(device_d3d11 + Offsets::Render::RobloxDeviceToSwapChain);
+    gflog("graphics: swapchain=%d", swapchain ? 1 : 0);
     if (!swapchain) return;
 
     DXGI_SWAP_CHAIN_DESC desc;
@@ -131,15 +270,21 @@ bool module::core::graphics::c_graphics::initialize_imgui()
     cfg.OversampleV = 1;
     cfg.PixelSnapH = true;
 
+    load_ui_fonts(dpi_scale, &cfg);
+
     io.Fonts->Build();
 
     ImGuiStyle& style = ImGui::GetStyle();
     style.ScaleAllSizes(dpi_scale);
 
+    if (GetFileAttributesA((module_dir() + "\\ui.txt").c_str()) != INVALID_FILE_ATTRIBUTES)
+        c_graphics::show_ui = true;
+
     ui::ui_settings::load_settings();
     ui::ui_settings::apply_style(style, dpi_scale);
 
     ui::c_ui::initialize();
+    gflog("graphics: imgui initialized show_ui=%d", c_graphics::show_ui ? 1 : 0);
 
     return true;
 }
@@ -162,6 +307,7 @@ HRESULT WINAPI module::core::graphics::c_graphics::hk_present(IDXGISwapChain* sw
     ImGui_ImplDX11_NewFrame();
     ImGui_ImplWin32_NewFrame();
     ImGui::NewFrame();
+        EngineBridge::RenderDrawing(ImGui::GetBackgroundDrawList());
 
     ui::c_ui::draw_overlay();
 

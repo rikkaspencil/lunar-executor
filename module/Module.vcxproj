@@ -17,6 +17,14 @@
       <Configuration>Release</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ClCompile Include="RBX\EngineBridge\BridgeCore.cpp" />
+    <ClCompile Include="RBX\EngineBridge\SignalBridge.cpp" />
+    <ClCompile Include="RBX\EngineBridge\FireBridge.cpp" />
+    <ClCompile Include="RBX\EngineBridge\Register.cpp" />
+    <ClCompile Include="RBX\EngineBridge\BridgeSupport.cpp" />
+    <ClCompile Include="RBX\EngineBridge\WebSocketBridge.cpp" />
+    <ClCompile Include="RBX\EngineBridge\DrawingBridge.cpp" />
+    <ClCompile Include="RBX\EngineBridge\DrawingRender.cpp" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>
@@ -300,6 +308,11 @@
     <ClInclude Include="Renderer\Renderer.hpp" />
     <ClInclude Include="RBX\update.hpp" />
     <ClInclude Include="RBX\security\xorstr.hpp" />
+    <ClInclude Include="RBX\EngineBridge\GCBridge.hpp" />
+    <ClInclude Include="RBX\EngineBridge\GCBridgeLayout.hpp" />
+    <ClInclude Include="RBX\EngineBridge\GCBridgeRuntime.hpp" />
+    <ClCompile Include="RBX\EngineBridge\GCBridge.cpp" />
+    <ClCompile Include="RBX\EngineBridge\GCBridgeRuntime.cpp" />
     <ClInclude Include="RBX\task_scheduler\task_scheduler.hpp" />
     <ClInclude Include="RBX\execution\execution.hpp" />
     <ClInclude Include="RBX\environment\env.hpp" />

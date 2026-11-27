@@ -22,6 +22,7 @@ Only numbers produced by the suites themselves are recorded. Failed or skipped t
 | 2026-11-27 | 1795818301-4175 | 46 | 3 | 146 | 23.59% | alias2 wrappers: listfiles, loadfile, dofile, compareinstances, cloneref, http wrappers |
 | 2026-11-27 | 1795818382-1379 | 49 | 5 | 141 | 25.13% | alias3: instance children/descendants/by class, crypt table, request wrapper |
 | 2026-11-27 | 1795818685-5874 | 57 | 9 | 129 | 29.23% | scripts/instances/debug wrappers, closure aliases, crypt table |
+| 2026-11-27 | 1795820357-5539 | 64 | 9 | 122 | 32.82% | signals/fire, WebSocket, Drawing, GC and debug bridges integrated |
 
 Unknown means the API does not exist yet, so it is the backlog counter. Not passed means the API exists but real behaviour did not satisfy the check. Both are counted against the score, exactly as the suite does.
 
@@ -38,7 +39,7 @@ Unknown means the API does not exist yet, so it is the backlog counter. Not pass
 | Layer | Count | Notes |
 | --- | --- | --- |
 | Madium reference functions | 484 | docs/ENVIRONMENT-TARGET.md, full inventory JSON committed |
-| Registered in engine VM (C bridge) | 40+ | identify, version, identity, closures, http/fs/base64/crypt subset, clipboard, isrbxactive |
+| Registered in engine VM (C bridge) | 80+ | env, fs, http, crypt subset, closures, identity, clipboard, signals/fire, WebSocket, Drawing, GC/debug |
 | Lua wrappers over real engine features | 25+ | env helpers, instance traversal, loadfile/dofile, http request table, crypt aliases |
 
 ## How to append a measurement

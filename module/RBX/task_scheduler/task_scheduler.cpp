@@ -3824,6 +3824,11 @@ static void RegisterEngineEnvironmentV6(lua_State* L)
     }
 }
 
+extern "C" void RegisterSignalsBridge(lua_State* L);
+extern "C" void RegisterWSBridge(lua_State* L);
+extern "C" void RegisterDrawingBridge(lua_State* L);
+extern "C" void RegisterGCBridge(lua_State* L);
+
 static bool TryMinimalDirect(lua_State* MainThread)
 {
     if (!MainThread)
@@ -3937,6 +3942,10 @@ static bool TryMinimalDirect(lua_State* MainThread)
                 RegisterEngineEnvironmentV4(MainThread);
                 RegisterEngineEnvironmentV5(MainThread);
                 RegisterEngineEnvironmentV6(MainThread);
+                RegisterSignalsBridge(MainThread);
+                RegisterWSBridge(MainThread);
+                RegisterDrawingBridge(MainThread);
+                RegisterGCBridge(MainThread);
             }
             ForceHttpEnabledOnServices();
             OverrideCapsResolver();
