@@ -73,6 +73,63 @@ namespace
         __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
     }
 
+    bool safe_swapchain_desc(IDXGISwapChain* chain, DXGI_SWAP_CHAIN_DESC* desc)
+    {
+        __try
+        {
+            return SUCCEEDED(chain->GetDesc(desc)) && desc->OutputWindow != nullptr;
+        }
+        __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
+    }
+
+    IDXGISwapChain* scan_process_for_swapchain()
+    {
+        HMODULE dxgi = GetModuleHandleA("dxgi.dll");
+        if (!dxgi) return nullptr;
+        auto dxgi_base = reinterpret_cast<unsigned char*>(dxgi);
+        auto dxgi_dos = reinterpret_cast<IMAGE_DOS_HEADER*>(dxgi_base);
+        auto dxgi_nt = reinterpret_cast<IMAGE_NT_HEADERS*>(dxgi_base + dxgi_dos->e_lfanew);
+        const auto dxgi_end = dxgi_base + dxgi_nt->OptionalHeader.SizeOfImage;
+
+        unsigned long long region_count = 0;
+        MEMORY_BASIC_INFORMATION info{};
+        auto cursor = reinterpret_cast<unsigned char*>(0x10000);
+        while (VirtualQuery(cursor, &info, sizeof(info)))
+        {
+            auto next = static_cast<unsigned char*>(info.BaseAddress) + info.RegionSize;
+            const bool readable_region = info.State == MEM_COMMIT &&
+                !(info.Protect & (PAGE_NOACCESS | PAGE_GUARD)) &&
+                (info.Protect & (PAGE_READONLY | PAGE_READWRITE | PAGE_WRITECOPY | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY));
+            if (readable_region && info.RegionSize >= 8)
+            {
+                ++region_count;
+                const auto* start = reinterpret_cast<unsigned char*>(info.BaseAddress);
+                const size_t count = info.RegionSize / 8;
+                for (size_t i = 0; i < count; ++i)
+                {
+                    const auto* slot = reinterpret_cast<const unsigned long long*>(start + i * 8);
+                    unsigned long long value = *slot;
+                    if (value < 0x10000 || value > 0x7FFFFFFFFFFFULL) continue;
+                    auto* object = reinterpret_cast<unsigned char*>(value);
+                    if (!readable(reinterpret_cast<uintptr_t>(object), 16)) continue;
+                    auto* vtable = *reinterpret_cast<unsigned char**>(object);
+                    if (vtable < dxgi_base || vtable >= dxgi_end) continue;
+                    auto* chain = reinterpret_cast<IDXGISwapChain*>(object);
+                    DXGI_SWAP_CHAIN_DESC desc{};
+                    if (safe_swapchain_desc(chain, &desc) && desc.BufferDesc.Width >= 800 && desc.BufferDesc.Height >= 600 && IsWindowVisible(desc.OutputWindow))
+                    {
+                        gflog("graphics: process scan found swapchain obj=0x%llX %ux%u regions=%llu hwnd=0x%llX fg=0x%llX", value, desc.BufferDesc.Width, desc.BufferDesc.Height, region_count, reinterpret_cast<unsigned long long>(desc.OutputWindow), reinterpret_cast<unsigned long long>(GetForegroundWindow()));
+                        return chain;
+                    }
+                }
+            }
+            if (next <= cursor) break;
+            cursor = next;
+        }
+        gflog("graphics: process scan exhausted regions=%llu", region_count);
+        return nullptr;
+    }
+
     IDXGISwapChain* find_swapchain_heuristic(uintptr_t render_job)
     {
         int views = 0, devices = 0, chains = 0;
@@ -85,6 +142,21 @@ namespace
                 if (view < 0x10000 || view > 0x7FFFFFFFFFFFULL) continue;
                 if (view & 7) continue;
                 ++views;
+                // direct swapchain scan on the render view
+                for (uintptr_t direct_off = 0; direct_off < 0x8000; direct_off += 8)
+                {
+                    if (!readable(view + direct_off, 8)) continue;
+                    uintptr_t direct = *reinterpret_cast<uintptr_t*>(view + direct_off);
+                    if (direct < 0x10000 || direct > 0x7FFFFFFFFFFFULL) continue;
+                    if (!vtable_in(reinterpret_cast<void*>(direct), "dxgi.dll")) continue;
+                    auto* direct_chain = reinterpret_cast<IDXGISwapChain*>(direct);
+                    DXGI_SWAP_CHAIN_DESC direct_desc{};
+                    if (safe_swapchain_desc(direct_chain, &direct_desc))
+                    {
+                        gflog("graphics: direct swapchain view_off=0x%llX swapchain_off=0x%llX", view_off, direct_off);
+                        return direct_chain;
+                    }
+                }
                 for (uintptr_t dev_off = 0; dev_off < 0x800; dev_off += 8)
                 {
                     if (!readable(view + dev_off, 8)) continue;
@@ -101,7 +173,7 @@ namespace
                         ++chains;
                         auto* chain = reinterpret_cast<IDXGISwapChain*>(candidate);
                         DXGI_SWAP_CHAIN_DESC desc{};
-                        if (SUCCEEDED(chain->GetDesc(&desc)) && desc.OutputWindow)
+                        if (safe_swapchain_desc(chain, &desc))
                         {
                             gflog("graphics: heuristic view_off=0x%llX device_off=0x%llX swapchain_off=0x%llX", view_off, dev_off, sc_off);
                             return chain;
@@ -190,6 +262,9 @@ void module::core::graphics::c_graphics::initialize()
           *reinterpret_cast<unsigned long long*>(render_job + 16));
     swapchain = find_swapchain_heuristic(render_job);
     gflog("graphics: heuristic=%d", swapchain ? 1 : 0);
+    if (!swapchain)
+        swapchain = scan_process_for_swapchain();
+    gflog("graphics: swapchain final=%d", swapchain ? 1 : 0);
     uintptr_t render_view = swapchain ? 1 : *reinterpret_cast<uintptr_t*>(render_job + Offsets::Render::RenderJobToRenderView);
     if (!render_view) return;
 
@@ -261,8 +336,10 @@ bool module::core::graphics::c_graphics::initialize_imgui()
         else return false;
     }
 
+    const bool dx11_ok = ImGui_ImplDX11_Init(d3d11_device, d3d11_devicecontext);
     ImGui_ImplWin32_Init(window_handle);
-    ImGui_ImplDX11_Init(d3d11_device, d3d11_devicecontext);
+    gflog("graphics: device init dev=%d ctx=%d dx11=%d hwnd=0x%llX", d3d11_device ? 1 : 0, d3d11_devicecontext ? 1 : 0, dx11_ok ? 1 : 0,
+          reinterpret_cast<unsigned long long>(window_handle));
 
     ImFontConfig cfg;
     cfg.SizePixels = 13.0f * dpi_scale;
@@ -294,7 +371,12 @@ HRESULT WINAPI module::core::graphics::c_graphics::hk_present(IDXGISwapChain* sw
     static std::once_flag imgui_init;
     std::call_once(imgui_init, []() { graphics->initialize_imgui(); });
 
-    if (!graphics->d3d11_rendertargetview)
+    // flip-model backbuffer refresh: buffer 0 changes every present, a cached RTV draws into a stale buffer
+    if (graphics->d3d11_rendertargetview)
+    {
+        graphics->d3d11_rendertargetview->Release();
+        graphics->d3d11_rendertargetview = nullptr;
+    }
     {
         ID3D11Texture2D* bb = nullptr;
         if (SUCCEEDED(swapchain->GetBuffer(0, __uuidof(ID3D11Texture2D), reinterpret_cast<void**>(&bb))))
@@ -303,6 +385,7 @@ HRESULT WINAPI module::core::graphics::c_graphics::hk_present(IDXGISwapChain* sw
             bb->Release();
         }
     }
+
 
     ImGui_ImplDX11_NewFrame();
     ImGui_ImplWin32_NewFrame();
@@ -317,6 +400,7 @@ HRESULT WINAPI module::core::graphics::c_graphics::hk_present(IDXGISwapChain* sw
     ImGui::RenderNotifications();
 
     ImGui::Render();
+
     graphics->d3d11_devicecontext->OMSetRenderTargets(1, &graphics->d3d11_rendertargetview, nullptr);
     ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
 

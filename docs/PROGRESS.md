@@ -9,6 +9,7 @@ Only numbers produced by the suites themselves are recorded. Failed or skipped t
 | --- | --- | --- | --- | --- |
 | v0.1.0 | v0.1.0 | 2026-11-27 | public repo, sanitized snapshot of the module + CLI | docs/REAL-ENGINE-EXECUTION-PROOF.md |
 | v0.2.0 | v0.2.0 | 2026-11-27 | Infinite Yield runs in the engine VM (IY_EXEC true, 464 commands, GUI badge) | docs/IY-PROOF.md, Discord screenshots |
+| v0.5.0 | v0.5.0 | 2026-11-28 | Madium-style UI visible in the live client; overlay renderer (process-wide DXGI discovery, flip-model RTV refresh); signal, WebSocket, Drawing and GC bridges | docs/evidence/ui-madium-2026-11-28.png |
 | v0.3.0 | v0.3.0 | 2026-11-27 | engine env C bridge (identify/http/fs/base64/identity/closures/clipboard/http_request), real eUNC runs, UI plan and asset reference | docs/UI-PLAN.md, docs/UI-REFERENCE.md, docs/eunc/history.jsonl |
 
 ## Suite scores over time

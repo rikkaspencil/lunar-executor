@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.5.0
+
+Added
+- Madium-style UI visible in the live client: title bar, activity rail, Monaco-style editor, console panel and status bar
+- real overlay renderer: process-wide DXGI swapchain discovery and flip-model back buffer refresh
+- UI flag gating through ui.txt next to the module, with Inter and JetBrains Mono font loading
+- screenshot evidence committed under docs/evidence
+
+Changed
+- UI palette and geometry aligned with the extracted Madium reference tokens
+
+Fixed
+- overlay drew into a stale back buffer under flip-model presentation
+- stale engine render offsets no longer block the renderer
+
 ## v0.4.0
 
 Added
