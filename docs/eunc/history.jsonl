@@ -4,3 +4,4 @@
 {"ts":"2026-11-27T22:06:22Z","runid":"1795818382-1379","suite":"eUNC","total":195,"pass":49,"not_passed":5,"unknown":141,"skipped":0,"score":25.13,"note":"alias3: instance children/descendants/by class, crypt table, request wrapper"}
 {"ts":"2026-11-27T22:31:27Z","runid":"1795818685-5874","suite":"eUNC","total":195,"pass":57,"not_passed":9,"unknown":129,"skipped":0,"score":29.23,"note":"scripts/instances/debug wrappers, closure aliases, crypt table"}
 {"ts":"2026-11-27T22:59:18Z","runid":"1795820357-5539","suite":"eUNC","total":195,"pass":64,"not_passed":9,"unknown":122,"skipped":0,"score":32.82,"note":"signals/fire, WebSocket, Drawing, GC and debug bridges integrated"}
+{"ts":"2026-11-28T00:53:22Z","runid":"1795823599-2936","suite":"eUNC","total":195,"pass":30,"not_passed":4,"unknown":161,"skipped":0,"score":15.38,"note":"regression: native global registration shadowed the Lua wrapper layer; fix by moving wrappers into engine env"}

@@ -25,6 +25,10 @@
     <ClCompile Include="RBX\EngineBridge\WebSocketBridge.cpp" />
     <ClCompile Include="RBX\EngineBridge\DrawingBridge.cpp" />
     <ClCompile Include="RBX\EngineBridge\DrawingRender.cpp" />
+    <ClCompile Include="RBX\EngineBridge\ClosureHooks.cpp" />
+    <ClCompile Include="RBX\EngineBridge\ClosureFactory.cpp" />
+    <ClCompile Include="RBX\EngineBridge\MetatableState.cpp" />
+    <ClCompile Include="RBX\EngineBridge\RegisterClosures.cpp" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>

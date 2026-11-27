@@ -2756,6 +2756,7 @@ static void OverrideCapsResolver()
 }
 
 static void RunEngineSourceOnState(lua_State* L, const std::string& Source);
+static void EnginePushGlobals(lua_State* L);
 
 static uintptr_t GameStepHook(uintptr_t Job, uintptr_t Stats)
 {
@@ -2954,6 +2955,9 @@ static void RegisterEngineEnvironment(lua_State* L)
         };
         using RegFn = void(__cdecl*)(lua_State*, const char*, const EngineLuaLReg*);
         reinterpret_cast<RegFn>(Base + 0x255FF60)(L, "exec", Regs);
+        EnginePushGlobals(L);
+        reinterpret_cast<RegFn>(reinterpret_cast<unsigned char*>(GetModuleHandleW(nullptr)) + 0x255FF60)(L, nullptr, Regs);
+        *reinterpret_cast<unsigned long long*>(reinterpret_cast<unsigned char*>(L) + 0x80) -= 16; // exec
         LOGF("TaskScheduler", "engine: env registered (exec.probe) via luaL_register");
     }
     __except (EXCEPTION_EXECUTE_HANDLER)
@@ -2996,6 +3000,16 @@ static void EnginePushBoolRaw(lua_State* L, bool Value)
     unsigned long long Top = *reinterpret_cast<unsigned long long*>(Lp + 0x80);
     *reinterpret_cast<unsigned long long*>(Top) = Value ? 1ull : 0ull;
     *reinterpret_cast<unsigned int*>(Top + 0x0C) = 1u;
+    *reinterpret_cast<unsigned long long*>(Lp + 0x80) = Top + 16;
+}
+
+static void EnginePushGlobals(lua_State* L)
+{
+    auto* Lp = reinterpret_cast<unsigned char*>(L);
+    const unsigned long long Gt = *reinterpret_cast<unsigned long long*>(Lp + 0x50);
+    unsigned long long Top = *reinterpret_cast<unsigned long long*>(Lp + 0x80);
+    *reinterpret_cast<unsigned long long*>(Top) = Gt;
+    *reinterpret_cast<unsigned int*>(Top + 0x0C) = 6u;
     *reinterpret_cast<unsigned long long*>(Lp + 0x80) = Top + 16;
 }
 
@@ -3045,6 +3059,7 @@ static std::string WinHttpGet(const std::string& Url)
     HINTERNET Session = WinHttpOpen(L"Lunar/1.0", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (!Session)
         return Result;
+    WinHttpSetTimeouts(Session, 5000, 5000, 5000, 5000);
     HINTERNET Connect = WinHttpConnect(Session, Host.c_str(), Components.nPort, 0);
     if (Connect)
     {
@@ -3595,6 +3610,7 @@ static std::string WinHttpRequest(const std::string& Method, const std::string& 
     HINTERNET Session = WinHttpOpen(L"Lunar/1.0", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (!Session)
         return Result;
+    WinHttpSetTimeouts(Session, 5000, 5000, 5000, 5000);
     HINTERNET Connect = WinHttpConnect(Session, Host.c_str(), Components.nPort, 0);
     if (Connect)
     {
@@ -3695,6 +3711,9 @@ static void RegisterEngineEnvironmentV4(lua_State* L)
         };
         using RegFn = void(__cdecl*)(lua_State*, const char*, const EngineLuaLReg*);
         reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, "exec2", Regs);
+        EnginePushGlobals(L);
+        reinterpret_cast<RegFn>(reinterpret_cast<unsigned char*>(GetModuleHandleW(nullptr)) + 0x255FF60)(L, nullptr, Regs);
+        *reinterpret_cast<unsigned long long*>(reinterpret_cast<unsigned char*>(L) + 0x80) -= 16; // exec2
         LOGF("TaskScheduler", "engine: env v4 registered (clipboard/http_request)");
     }
     __except (EXCEPTION_EXECUTE_HANDLER)
@@ -3795,6 +3814,9 @@ static void RegisterEngineEnvironmentV5(lua_State* L)
         };
         using RegFn = void(__cdecl*)(lua_State*, const char*, const EngineLuaLReg*);
         reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, "exec3", Regs);
+        EnginePushGlobals(L);
+        reinterpret_cast<RegFn>(reinterpret_cast<unsigned char*>(GetModuleHandleW(nullptr)) + 0x255FF60)(L, nullptr, Regs);
+        *reinterpret_cast<unsigned long long*>(reinterpret_cast<unsigned char*>(L) + 0x80) -= 16; // exec3
         LOGF("TaskScheduler", "engine: env v5 registered (fs extras/random)");
     }
     __except (EXCEPTION_EXECUTE_HANDLER)
@@ -3816,6 +3838,9 @@ static void RegisterEngineEnvironmentV6(lua_State* L)
         };
         using RegFn = void(__cdecl*)(lua_State*, const char*, const EngineLuaLReg*);
         reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, "exec4", Regs);
+        EnginePushGlobals(L);
+        reinterpret_cast<RegFn>(reinterpret_cast<unsigned char*>(GetModuleHandleW(nullptr)) + 0x255FF60)(L, nullptr, Regs);
+        *reinterpret_cast<unsigned long long*>(reinterpret_cast<unsigned char*>(L) + 0x80) -= 16; // exec4
         LOGF("TaskScheduler", "engine: env v6 registered (closure identities)");
     }
     __except (EXCEPTION_EXECUTE_HANDLER)
@@ -3828,6 +3853,255 @@ extern "C" void RegisterSignalsBridge(lua_State* L);
 extern "C" void RegisterWSBridge(lua_State* L);
 extern "C" void RegisterDrawingBridge(lua_State* L);
 extern "C" void RegisterGCBridge(lua_State* L);
+
+#include <bcrypt.h>
+#pragma comment(lib, "bcrypt.lib")
+
+static std::string RandomBase64Bytes(int Count)
+{
+    std::string Buffer(static_cast<size_t>(Count), '\0');
+    if (BCryptGenRandom(nullptr, reinterpret_cast<PUCHAR>(Buffer.data()), static_cast<ULONG>(Buffer.size()), BCRYPT_USE_SYSTEM_PREFERRED_RNG) != 0)
+        return {};
+    return Base64Encode(Buffer);
+}
+
+static bool AesCbc(bool Encrypt, const std::string& Data, const std::string& KeyB64, const std::string& IvB64,
+                   std::string& OutB64, std::string& OutIvB64)
+{
+    const std::string Key = Base64Decode(KeyB64);
+    std::string Iv = Base64Decode(IvB64);
+    if (Iv.empty())
+    {
+        std::string RawIv(16, '\0');
+        if (BCryptGenRandom(nullptr, reinterpret_cast<PUCHAR>(RawIv.data()), 16, BCRYPT_USE_SYSTEM_PREFERRED_RNG) != 0)
+            return false;
+        Iv = RawIv;
+    }
+    OutIvB64 = Base64Encode(Iv);
+    if (Key.empty() || Iv.size() != 16)
+        return false;
+
+    BCRYPT_ALG_HANDLE Alg = nullptr;
+    if (BCryptOpenAlgorithmProvider(&Alg, BCRYPT_AES_ALGORITHM, nullptr, 0) != 0)
+        return false;
+    bool Ok = false;
+    BCRYPT_KEY_HANDLE KeyHandle = nullptr;
+    if (BCryptSetProperty(Alg, BCRYPT_CHAINING_MODE, reinterpret_cast<PUCHAR>(const_cast<wchar_t*>(BCRYPT_CHAIN_MODE_CBC)),
+                          static_cast<ULONG>(sizeof(BCRYPT_CHAIN_MODE_CBC)), 0) == 0 &&
+        BCryptGenerateSymmetricKey(Alg, &KeyHandle, nullptr, 0, reinterpret_cast<PUCHAR>(const_cast<char*>(Key.data())),
+                                   static_cast<ULONG>(Key.size()), 0) == 0)
+    {
+        std::vector<unsigned char> In(Data.begin(), Data.end());
+        std::vector<unsigned char> IvCopy(Iv.begin(), Iv.end());
+        std::vector<unsigned char> Out(In.size() + 32);
+        ULONG OutLen = 0;
+        NTSTATUS Status = Encrypt
+            ? BCryptEncrypt(KeyHandle, In.data(), static_cast<ULONG>(In.size()), nullptr, IvCopy.data(), static_cast<ULONG>(IvCopy.size()),
+                            Out.data(), static_cast<ULONG>(Out.size()), &OutLen, 0)
+            : BCryptDecrypt(KeyHandle, In.data(), static_cast<ULONG>(In.size()), nullptr, IvCopy.data(), static_cast<ULONG>(IvCopy.size()),
+                            Out.data(), static_cast<ULONG>(Out.size()), &OutLen, 0);
+        if (Status == 0)
+        {
+            Out.resize(OutLen);
+            OutB64 = Base64Encode(std::string(Out.begin(), Out.end()));
+            Ok = true;
+        }
+        BCryptDestroyKey(KeyHandle);
+    }
+    BCryptCloseAlgorithmProvider(Alg, 0);
+    return Ok;
+}
+
+static std::string HashHex(const std::string& Algorithm, const std::string& Data)
+{
+    LPCWSTR AlgId = BCRYPT_SHA256_ALGORITHM;
+    if (Algorithm == "sha1" || Algorithm == "SHA1")
+        AlgId = BCRYPT_SHA1_ALGORITHM;
+    else if (Algorithm == "md5" || Algorithm == "MD5")
+        AlgId = BCRYPT_MD5_ALGORITHM;
+
+    BCRYPT_ALG_HANDLE Alg = nullptr;
+    if (BCryptOpenAlgorithmProvider(&Alg, AlgId, nullptr, 0) != 0)
+        return {};
+    std::string Hex;
+    DWORD HashLen = 0, Result = 0;
+    if (BCryptGetProperty(Alg, BCRYPT_HASH_LENGTH, reinterpret_cast<PUCHAR>(&HashLen), sizeof(HashLen), &Result, 0) == 0)
+    {
+        BCRYPT_HASH_HANDLE Hash = nullptr;
+        if (BCryptCreateHash(Alg, &Hash, nullptr, 0, nullptr, 0, 0) == 0)
+        {
+            if (BCryptHashData(Hash, reinterpret_cast<PUCHAR>(const_cast<char*>(Data.data())), static_cast<ULONG>(Data.size()), 0) == 0)
+            {
+                std::vector<unsigned char> Digest(HashLen);
+                if (BCryptFinishHash(Hash, Digest.data(), HashLen, 0) == 0)
+                {
+                    char Byte[4] = {};
+                    for (unsigned char C : Digest)
+                    {
+                        sprintf_s(Byte, "%02x", C);
+                        Hex += Byte;
+                    }
+                }
+            }
+            BCryptDestroyHash(Hash);
+        }
+    }
+    BCryptCloseAlgorithmProvider(Alg, 0);
+    return Hex;
+}
+
+static int __cdecl EnvGenerateKey(lua_State* L)
+{
+    EnginePushString(L, RandomBase64Bytes(32));
+    return 1;
+}
+
+static int __cdecl EnvGenerateBytes(lua_State* L)
+{
+    EnginePushString(L, RandomBase64Bytes(32));
+    return 1;
+}
+
+static int __cdecl EnvCryptEncrypt(lua_State* L)
+{
+    std::string Cipher, Iv;
+    const bool Ok = AesCbc(true, EngineArgString(L, 1), EngineArgString(L, 2), EngineArgString(L, 3), Cipher, Iv);
+    if (!Ok)
+    {
+        EnginePushNilRaw(L);
+        return 1;
+    }
+    EnginePushString(L, Cipher);
+    EnginePushString(L, Iv);
+    return 2;
+}
+
+static int __cdecl EnvCryptDecrypt(lua_State* L)
+{
+    std::string Plain, Iv;
+    const bool Ok = AesCbc(false, EngineArgString(L, 1), EngineArgString(L, 2), EngineArgString(L, 3), Plain, Iv);
+    EnginePushString(L, Ok ? Plain : "");
+    return 1;
+}
+
+static int __cdecl EnvCryptHash(lua_State* L)
+{
+    EnginePushString(L, HashHex(EngineArgString(L, 2), EngineArgString(L, 1)));
+    return 1;
+}
+
+static void RegisterEngineEnvironmentV7(lua_State* L)
+{
+    __try
+    {
+        EngineLuaLReg Regs[] = {
+            { "generatekey", &EnvGenerateKey },
+            { "generatebytes", &EnvGenerateBytes },
+            { "encrypt", &EnvCryptEncrypt },
+            { "decrypt", &EnvCryptDecrypt },
+            { "hash", &EnvCryptHash },
+            { nullptr, nullptr }
+        };
+        using RegFn = void(__cdecl*)(lua_State*, const char*, const EngineLuaLReg*);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, "crypt", Regs);
+        EnginePushGlobals(L);
+        reinterpret_cast<RegFn>(reinterpret_cast<unsigned char*>(GetModuleHandleW(nullptr)) + 0x255FF60)(L, nullptr, Regs);
+        *reinterpret_cast<unsigned long long*>(reinterpret_cast<unsigned char*>(L) + 0x80) -= 16; // crypt
+        LOGF("TaskScheduler", "engine: crypt bridge registered (aes-cbc, key/bytes, hash)");
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER)
+    {
+        LOGF("TaskScheduler", "engine: crypt bridge threw 0x%lX", GetExceptionCode());
+    }
+}
+
+static void SendMouseButton(bool Down, bool Right)
+{
+    INPUT Input = {};
+    Input.type = INPUT_MOUSE;
+    Input.mi.dwFlags = Down ? (Right ? MOUSEEVENTF_RIGHTDOWN : MOUSEEVENTF_LEFTDOWN)
+                            : (Right ? MOUSEEVENTF_RIGHTUP : MOUSEEVENTF_LEFTUP);
+    SendInput(1, &Input, sizeof(Input));
+}
+
+static int __cdecl EnvMouse1Click(lua_State* L)
+{
+    SendMouseButton(true, false);
+    SendMouseButton(false, false);
+    return 0;
+}
+
+static int __cdecl EnvMouse1Press(lua_State* L) { SendMouseButton(true, false); return 0; }
+static int __cdecl EnvMouse1Release(lua_State* L) { SendMouseButton(false, false); return 0; }
+static int __cdecl EnvMouse2Click(lua_State* L) { SendMouseButton(true, true); SendMouseButton(false, true); return 0; }
+static int __cdecl EnvMouse2Press(lua_State* L) { SendMouseButton(true, true); return 0; }
+static int __cdecl EnvMouse2Release(lua_State* L) { SendMouseButton(false, true); return 0; }
+
+static int __cdecl EnvMouseMoveAbs(lua_State* L)
+{
+    char X[64] = {}, Y[64] = {};
+    try { X[0] = 0; } catch (...) {}
+    const std::string Xs = EngineArgString(L, 1);
+    const std::string Ys = EngineArgString(L, 2);
+    (void)X; (void)Y;
+    const long Xv = Xs.empty() ? 0 : strtol(Xs.c_str(), nullptr, 10);
+    const long Yv = Ys.empty() ? 0 : strtol(Ys.c_str(), nullptr, 10);
+    SetCursorPos(static_cast<int>(Xv), static_cast<int>(Yv));
+    return 0;
+}
+
+static int __cdecl EnvMouseMoveRel(lua_State* L)
+{
+    POINT Cursor;
+    GetCursorPos(&Cursor);
+    const std::string Xs = EngineArgString(L, 1);
+    const std::string Ys = EngineArgString(L, 2);
+    const long Xv = Xs.empty() ? 0 : strtol(Xs.c_str(), nullptr, 10);
+    const long Yv = Ys.empty() ? 0 : strtol(Ys.c_str(), nullptr, 10);
+    SetCursorPos(Cursor.x + static_cast<int>(Xv), Cursor.y + static_cast<int>(Yv));
+    return 0;
+}
+
+static int __cdecl EnvMouseScroll(lua_State* L)
+{
+    const std::string Amount = EngineArgString(L, 1);
+    const long Wheel = Amount.empty() ? 0 : strtol(Amount.c_str(), nullptr, 10);
+    INPUT Input = {};
+    Input.type = INPUT_MOUSE;
+    Input.mi.dwFlags = MOUSEEVENTF_WHEEL;
+    Input.mi.mouseData = static_cast<DWORD>(-Wheel * WHEEL_DELTA);
+    SendInput(1, &Input, sizeof(Input));
+    return 0;
+}
+
+static void RegisterEngineEnvironmentV8(lua_State* L)
+{
+    __try
+    {
+        EngineLuaLReg Regs[] = {
+            { "mouse1click", &EnvMouse1Click },
+            { "mouse1press", &EnvMouse1Press },
+            { "mouse1release", &EnvMouse1Release },
+            { "mouse2click", &EnvMouse2Click },
+            { "mouse2press", &EnvMouse2Press },
+            { "mouse2release", &EnvMouse2Release },
+            { "mousemoveabs", &EnvMouseMoveAbs },
+            { "mousemoverel", &EnvMouseMoveRel },
+            { "mousescroll", &EnvMouseScroll },
+            { nullptr, nullptr }
+        };
+        using RegFn = void(__cdecl*)(lua_State*, const char*, const EngineLuaLReg*);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, "exec5", Regs);
+        EnginePushGlobals(L);
+        reinterpret_cast<RegFn>(reinterpret_cast<unsigned char*>(GetModuleHandleW(nullptr)) + 0x255FF60)(L, nullptr, Regs);
+        *reinterpret_cast<unsigned long long*>(reinterpret_cast<unsigned char*>(L) + 0x80) -= 16; // exec5
+        LOGF("TaskScheduler", "engine: input bridge registered (mouse)");
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER)
+    {
+        LOGF("TaskScheduler", "engine: input bridge threw 0x%lX", GetExceptionCode());
+    }
+}
 
 static bool TryMinimalDirect(lua_State* MainThread)
 {
@@ -3946,6 +4220,8 @@ static bool TryMinimalDirect(lua_State* MainThread)
                 RegisterWSBridge(MainThread);
                 RegisterDrawingBridge(MainThread);
                 RegisterGCBridge(MainThread);
+                RegisterEngineEnvironmentV7(MainThread);
+                RegisterEngineEnvironmentV8(MainThread);
             }
             ForceHttpEnabledOnServices();
             OverrideCapsResolver();

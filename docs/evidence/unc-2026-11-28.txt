@@ -1,0 +1,723 @@
+2026-11-27T23:51:53.873Z,57.873585,cbec,6,Info [FLog::CreatorOutput] UNC Environment Check
+2026-11-27T23:51:53.873Z,57.873585,cbec,6,Info [FLog::CreatorOutput] ✅ - Pass, ⛔ - Fail, ⏺️ - No test, ⚠️ - Missing aliases
+2026-11-27T23:51:53.874Z,57.874584,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ cache.invalidate
+2026-11-27T23:51:53.874Z,57.874584,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ cache.iscached
+2026-11-27T23:51:53.875Z,57.875584,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ cache.replace
+2026-11-27T23:51:53.876Z,57.876583,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ cloneref
+2026-11-27T23:51:53.876Z,57.876583,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ compareinstances
+2026-11-27T23:51:53.877Z,57.877583,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ checkcaller
+2026-11-27T23:51:53.877Z,57.877583,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ clonefunction
+2026-11-27T23:51:53.878Z,57.878582,cbec,6,Info [FLog::CreatorOutput] ⏺️ getcallingscript
+2026-11-27T23:51:53.878Z,57.878582,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ getscriptclosure
+2026-11-27T23:51:53.878Z,57.878582,cbec,6,Warning [FLog::CreatorWarning] Warning: ⚠️ getscriptfunction
+2026-11-27T23:51:53.879Z,57.879581,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ hookfunction
+2026-11-27T23:51:53.879Z,57.879581,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ iscclosure
+2026-11-27T23:51:53.880Z,57.880577,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ islclosure
+2026-11-27T23:51:53.880Z,57.880577,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ isexecutorclosure
+2026-11-27T23:51:53.880Z,57.880577,cbec,6,Warning [FLog::CreatorWarning] Warning: ⚠️ checkclosure, isourclosure
+2026-11-27T23:51:53.881Z,57.881577,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ loadstring failed: engine:204: attempt to call a nil value
+2026-11-27T23:51:53.882Z,57.882576,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ newcclosure
+2026-11-27T23:51:53.882Z,57.882576,cbec,6,Info [FLog::CreatorOutput] ⏺️ rconsoleclear
+2026-11-27T23:51:53.882Z,57.882576,cbec,6,Warning [FLog::CreatorWarning] Warning: ⚠️ consoleclear
+2026-11-27T23:51:53.883Z,57.883575,cbec,6,Info [FLog::CreatorOutput] ⏺️ rconsolecreate
+2026-11-27T23:51:53.883Z,57.883575,cbec,6,Warning [FLog::CreatorWarning] Warning: ⚠️ consolecreate
+2026-11-27T23:51:53.883Z,57.883575,cbec,6,Info [FLog::CreatorOutput] ⏺️ rconsoledestroy
+2026-11-27T23:51:53.883Z,57.883575,cbec,6,Warning [FLog::CreatorWarning] Warning: ⚠️ consoledestroy
+2026-11-27T23:51:53.884Z,57.884575,cbec,6,Info [FLog::CreatorOutput] ⏺️ rconsoleinput
+2026-11-27T23:51:53.884Z,57.884575,cbec,6,Warning [FLog::CreatorWarning] Warning: ⚠️ consoleinput
+2026-11-27T23:51:53.884Z,57.884575,cbec,6,Info [FLog::CreatorOutput] ⏺️ rconsoleprint
+2026-11-27T23:51:53.884Z,57.884575,cbec,6,Warning [FLog::CreatorWarning] Warning: ⚠️ consoleprint
+2026-11-27T23:51:53.885Z,57.885574,cbec,6,Info [FLog::CreatorOutput] ⏺️ rconsolesettitle
+2026-11-27T23:51:53.885Z,57.885574,cbec,6,Warning [FLog::CreatorWarning] Warning: ⚠️ rconsolename, consolesettitle
+2026-11-27T23:51:53.886Z,57.886574,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ crypt.base64encode
+2026-11-27T23:51:53.886Z,57.886574,cbec,6,Warning [FLog::CreatorWarning] Warning: ⚠️ crypt.base64.encode, crypt.base64_encode, base64.encode, base64_encode
+2026-11-27T23:51:53.886Z,57.886574,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ crypt.base64decode
+2026-11-27T23:51:53.886Z,57.886574,cbec,6,Warning [FLog::CreatorWarning] Warning: ⚠️ crypt.base64.decode, crypt.base64_decode, base64.decode, base64_decode
+2026-11-27T23:51:53.886Z,57.886574,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ crypt.encrypt failed: engine:248: crypt.encrypt should return an IV
+2026-11-27T23:51:53.888Z,57.888573,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ crypt.decrypt failed: engine:257: Failed to decrypt raw string from encrypted data
+2026-11-27T23:51:53.889Z,57.889572,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ crypt.generatebytes failed: engine:263: attempt to call a nil value
+2026-11-27T23:51:53.889Z,57.889572,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ crypt.generatekey failed: engine:268: attempt to call a nil value
+2026-11-27T23:51:53.890Z,57.890572,cbec,6,Info [FLog::CreatorOutput] ✅ crypt.hash
+2026-11-27T23:51:53.890Z,57.890572,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ debug.getconstant
+2026-11-27T23:51:53.891Z,57.891571,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ debug.getconstants
+2026-11-27T23:51:53.892Z,57.892570,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ debug.getinfo
+2026-11-27T23:51:53.892Z,57.892570,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ debug.getproto
+2026-11-27T23:51:53.893Z,57.893570,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ debug.getprotos
+2026-11-27T23:51:53.893Z,57.893570,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ debug.getstack
+2026-11-27T23:51:53.894Z,57.894569,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ debug.getupvalue
+2026-11-27T23:51:53.894Z,57.894569,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ debug.getupvalues
+2026-11-27T23:51:53.895Z,57.895569,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ debug.setconstant
+2026-11-27T23:51:53.895Z,57.895569,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ debug.setstack
+2026-11-27T23:51:53.896Z,57.896568,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ debug.setupvalue
+2026-11-27T23:51:53.897Z,57.897568,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ readfile
+2026-11-27T23:51:53.897Z,57.897568,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ listfiles
+2026-11-27T23:51:53.898Z,57.898567,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ writefile
+2026-11-27T23:51:53.898Z,57.898567,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ makefolder
+2026-11-27T23:51:53.898Z,57.898567,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ appendfile failed: engine:461: attempt to call a nil value
+2026-11-27T23:51:53.899Z,57.899567,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ isfile
+2026-11-27T23:51:53.899Z,57.899567,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ isfolder
+2026-11-27T23:51:53.900Z,57.900566,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ delfolder failed: engine:480: attempt to call a nil value
+2026-11-27T23:51:53.901Z,57.901566,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ delfile failed: engine:486: attempt to call a nil value
+2026-11-27T23:51:53.901Z,57.901566,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ loadfile
+2026-11-27T23:51:53.902Z,57.902565,cbec,6,Info [FLog::CreatorOutput] ⏺️ dofile
+2026-11-27T23:51:53.902Z,57.902565,cbec,6,Info [FLog::CreatorOutput] ✅ isrbxactive
+2026-11-27T23:51:53.902Z,57.902565,cbec,6,Warning [FLog::CreatorWarning] Warning: ⚠️ isgameactive
+2026-11-27T23:51:53.903Z,57.903564,cbec,6,Info [FLog::CreatorOutput] ⏺️ mouse1click
+2026-11-27T23:51:53.904Z,57.904564,cbec,6,Info [FLog::CreatorOutput] ⏺️ mouse1press
+2026-11-27T23:51:53.904Z,57.904564,cbec,6,Info [FLog::CreatorOutput] ⏺️ mouse1release
+2026-11-27T23:51:53.905Z,57.905563,cbec,6,Info [FLog::CreatorOutput] ⏺️ mouse2click
+2026-11-27T23:51:53.905Z,57.905563,cbec,6,Info [FLog::CreatorOutput] ⏺️ mouse2press
+2026-11-27T23:51:53.906Z,57.906563,cbec,6,Info [FLog::CreatorOutput] ⏺️ mouse2release
+2026-11-27T23:51:53.906Z,57.906563,cbec,6,Info [FLog::CreatorOutput] ⏺️ mousemoveabs
+2026-11-27T23:51:53.906Z,57.906563,cbec,6,Info [FLog::CreatorOutput] ⏺️ mousemoverel
+2026-11-27T23:51:53.908Z,57.908928,cbec,6,Info [FLog::CreatorOutput] ⏺️ mousescroll
+2026-11-27T23:51:53.909Z,57.909931,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ fireclickdetector
+2026-11-27T23:51:53.909Z,57.909931,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ getcallbackvalue
+2026-11-27T23:51:53.910Z,57.910931,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ getconnections
+2026-11-27T23:51:53.910Z,57.910931,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ getcustomasset
+2026-11-27T23:51:53.911Z,57.911934,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ gethiddenproperty
+2026-11-27T23:51:53.911Z,57.911934,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ sethiddenproperty
+2026-11-27T23:51:53.912Z,57.912937,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ gethui
+2026-11-27T23:51:53.913Z,57.913940,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ getinstances
+2026-11-27T23:51:53.913Z,57.913940,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ getnilinstances
+2026-11-27T23:51:53.914Z,57.914944,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ isscriptable
+2026-11-27T23:51:53.914Z,57.914944,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ setscriptable
+2026-11-27T23:51:53.915Z,57.915947,cbec,6,Info [FLog::CreatorOutput] ⏺️ setrbxclipboard
+2026-11-27T23:51:53.915Z,57.915947,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ getrawmetatable
+2026-11-27T23:51:53.916Z,57.916950,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ hookmetamethod
+2026-11-27T23:51:53.917Z,57.917953,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ getnamecallmethod
+2026-11-27T23:51:53.917Z,57.917953,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ isreadonly
+2026-11-27T23:51:53.918Z,57.918957,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ setrawmetatable
+2026-11-27T23:51:53.918Z,57.918957,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ setreadonly
+2026-11-27T23:51:53.919Z,57.919960,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ identifyexecutor
+2026-11-27T23:51:53.919Z,57.919960,cbec,6,Warning [FLog::CreatorWarning] Warning: ⚠️ getexecutorname
+2026-11-27T23:51:53.919Z,57.919960,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ lz4compress
+2026-11-27T23:51:53.920Z,57.920963,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ lz4decompress
+2026-11-27T23:51:53.921Z,57.921967,cbec,6,Info [FLog::CreatorOutput] ⏺️ messagebox
+2026-11-27T23:51:53.921Z,57.921967,cbec,6,Info [FLog::CreatorOutput] ⏺️ queue_on_teleport
+2026-11-27T23:51:53.921Z,57.921967,cbec,6,Warning [FLog::CreatorWarning] Warning: ⚠️ queueonteleport
+2026-11-27T23:51:53.922Z,57.922970,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ request
+2026-11-27T23:51:53.922Z,57.922970,cbec,6,Warning [FLog::CreatorWarning] Warning: ⚠️ http.request
+2026-11-27T23:51:53.922Z,57.922970,cbec,6,Info [FLog::CreatorOutput] ⏺️ setclipboard
+2026-11-27T23:51:53.923Z,57.923973,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ setfpscap
+2026-11-27T23:51:53.924Z,57.924973,cbec,6,Info [FLog::CreatorOutput] ✅ getgc
+2026-11-27T23:51:53.924Z,57.924973,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ getgenv
+2026-11-27T23:51:53.924Z,57.924973,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ getloadedmodules
+2026-11-27T23:51:53.926Z,57.926979,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ getrenv
+2026-11-27T23:51:53.928Z,57.928986,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ getrunningscripts
+2026-11-27T23:51:53.928Z,57.928986,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ getscriptbytecode
+2026-11-27T23:51:53.928Z,57.928986,cbec,6,Warning [FLog::CreatorWarning] Warning: ⚠️ dumpstring
+2026-11-27T23:51:53.929Z,57.929989,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ getscripthash
+2026-11-27T23:51:53.929Z,57.929989,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ getscripts
+2026-11-27T23:51:53.930Z,57.930992,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ getsenv
+2026-11-27T23:51:53.931Z,57.931995,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ getthreadidentity
+2026-11-27T23:51:53.931Z,57.931995,cbec,6,Warning [FLog::CreatorWarning] Warning: ⚠️ getidentity, getthreadcontext
+2026-11-27T23:51:53.931Z,57.931995,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ setthreadidentity
+2026-11-27T23:51:53.931Z,57.931995,cbec,6,Warning [FLog::CreatorWarning] Warning: ⚠️ setidentity, setthreadcontext
+2026-11-27T23:51:53.932Z,57.932999,cbec,6,Info [FLog::CreatorOutput] ⏺️ Drawing
+2026-11-27T23:51:53.932Z,57.932999,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ Drawing.new failed: engine:806: attempt to index nil with 'Visible'
+2026-11-27T23:51:53.934Z,57.934002,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ Drawing.Fonts
+2026-11-27T23:51:53.934Z,57.934002,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ isrenderobj
+2026-11-27T23:51:53.935Z,57.935005,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ getrenderproperty
+2026-11-27T23:51:53.936Z,57.936008,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ setrenderproperty
+2026-11-27T23:51:53.936Z,57.936008,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ cleardrawcache
+2026-11-27T23:51:53.937Z,57.937012,cbec,6,Info [FLog::CreatorOutput] ⏺️ WebSocket
+2026-11-27T23:51:53.937Z,57.937012,cbec,6,Warning [FLog::CreatorWarning] Warning: ⛔ WebSocket.connect failed: engine:862: Did not return a table or userdata
+2026-11-27T23:51:53.940Z,57.940018,b3cc,6,Info [FLog::CreatorOutput] 
+2026-11-27T23:51:53.940Z,57.940018,b3cc,6,Info [FLog::CreatorOutput] UNC Summary
+2026-11-27T23:51:53.940Z,57.940018,b3cc,6,Info [FLog::CreatorOutput] ✅ Tested with a 4% success rate (3 out of 83)
+2026-11-27T23:51:53.940Z,57.940018,b3cc,6,Info [FLog::CreatorOutput] ⛔ 80 tests failed
+2026-11-27T23:51:53.940Z,57.940018,b3cc,6,Info [FLog::CreatorOutput] ⚠️ 17 globals are missing aliases
+2026-11-27T23:51:54.100Z,58.100853,b3cc,6,Warning [FLog::Output] Wrap-deformer fetching meshes resulted in error.  Skipping follow-on stages.
+2026-11-27T23:51:58.578Z,62.578827,dee8,6,Info [FLog::SessionL2ValidationHelper] onSessionHeartbeat sc_count 10 sh_count 3 cur_l2ts 61.65600868105131 elapsed_l2b 60.00451760607771
+2026-11-27T23:52:15.786Z,79.786858,b3cc,6,Warning [FLog::Output] Wrap-deformer fetching meshes resulted in error.  Skipping follow-on stages.
+2026-11-27T23:52:18.319Z,82.319588,c2a4,6,Warning [FLog::Output] Wrap-deformer begin skinning-transfer context is empty.  No actual transfer can be performed.
+2026-11-27T23:52:18.319Z,82.319588,c2a4,6,Warning [FLog::Output] Wrap-deformer begin skinning-transfer resulted in an error.
+2026-11-27T23:52:18.581Z,82.581673,c2a4,6,Info [FLog::SessionL2ValidationHelper] onSessionHeartbeat sc_count 10 sh_count 4 cur_l2ts 81.65884999106348 elapsed_l2b 80.00735891608987
+2026-11-27T23:52:22.883Z,86.883194,d3e4,6,Warning [FLog::Output] Wrap-deformer fetching meshes resulted in error.  Skipping follow-on stages.
+2026-11-27T23:52:38.578Z,102.578819,dee8,6,Info [FLog::SessionL2ValidationHelper] onSessionHeartbeat sc_count 10 sh_count 5 cur_l2ts 101.6560028010473 elapsed_l2b 100.00451172607369
+2026-11-27T23:52:49.178Z,113.178429,bfc8,6,Warning [FLog::Output] Wrap-deformer fetching meshes resulted in error.  Skipping follow-on stages.
+2026-11-27T23:52:56.023Z,120.023209,6db4,6 [FLog::Error] Cache clean process failed to get available space: The system cannot find the path specified
+2026-11-27T23:52:56.258Z,120.258194,d514,6 [FLog::Output] Settings Date header was Fri, 27 Nov 2026 23:53:40 GMT
+2026-11-27T23:52:56.258Z,120.258194,d514,6 [FLog::Output] Settings Date timestamp is 1795823620
+2026-11-27T23:52:56.265Z,120.265137,d514,6,Info [DFLog::FlagCache] [FlagCache] writeFlagCache: Signature matches last written signature, skipping write to cache
+2026-11-27T23:52:56.265Z,120.265137,d514,6,Info [FLog::TombstoneCache] [FlagCache] Tombstone check passed: 1
+2026-11-27T23:52:56.265Z,120.265137,d514,6,Info [FLog::TombstoneCache] [FlagCache] Tombstone 1, expiry time 360, holdout false, channel '' (production), written to file: <home>\AppData\Local\Temp\Roblox\cache\tombstone.dat
+2026-11-27T23:52:56.265Z,120.265137,d514,6,Info [FLog::DynamicFastVariableReloader] DynamicFastVariableReloader finished flag fetch. Tombstone status: valid
+2026-11-27T23:52:58.582Z,122.582062,dee8,6,Info [FLog::SessionL2ValidationHelper] onSessionHeartbeat sc_count 10 sh_count 6 cur_l2ts 121.65924390299422 elapsed_l2b 120.00775282802061
+2026-11-27T23:53:02.860Z,126.860405,b3cc,6,Warning [FLog::Output] Wrap-deformer fetching meshes resulted in error.  Skipping follow-on stages.
+2026-11-27T23:53:06.591Z,130.591568,b3cc,6,Warning [FLog::Output] Wrap-deformer fetching meshes resulted in error.  Skipping follow-on stages.
+2026-11-27T23:53:18.577Z,142.577042,d3e4,6,Info [FLog::SessionL2ValidationHelper] onSessionHeartbeat sc_count 10 sh_count 7 cur_l2ts 141.6542206990317 elapsed_l2b 140.0027296240581
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|HDR|1795823599-2936|total=195|prelude=1|started=1795823599
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|getgenv|nil
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|getrenv|nil
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|getgc|function
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|getreg|function
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|hookfunction|nil
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|hookmetamethod|nil
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|clonefunction|nil
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|newcclosure|nil
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|checkcaller|nil
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|getnamecallmethod|nil
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|getrawmetatable|nil
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|setreadonly|nil
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|getconnections|nil
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|getscripts|nil
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|getinstances|nil
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|gethui|nil
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|gethiddenproperty|nil
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|setclipboard|function
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|readfile|nil
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|writefile|nil
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|listfiles|nil
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|request|nil
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|HttpGet|nil
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|loadstring|function
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|Drawing|table
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|crypt|table
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|WebSocket|table
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|identifyexecutor|nil
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|getexecutorname|nil
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|getexecutorversion|nil
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|getfenv|function
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|setfenv|function
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|bit32|table
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|buffer|table
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|debug|table
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|game|userdata
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|Instance|table
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|typeof|function
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|debug.getfenv|nil
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|debug.setfenv|nil
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|debug.getinfo|nil
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|debug.getproto|nil
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|debug.getconstants|nil
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|crypt.base64encode|nil
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|crypt.hash|function
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|CAP|game.HttpGet|nil
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|SHIM|getgenv|A|ok
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|SHIM|getrenv|A|ok
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|SHIM|identifyexecutor|A|ok
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|SHIM|getexecutorname|A|ok
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|SHIM|getexecutorversion|A|ok
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|SHIM|base64encode|B|ok
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|SHIM|base64decode|B|ok
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|SHIM|hash|B|conflict
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|SHIM|hmac|B|ok
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|SHIM|crypt|C|conflict
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|loadstring|unimplemented
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|hookfunction|unimplemented
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|hookmetamethod|unimplemented
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|clonefunction|unimplemented
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|newcclosure|unimplemented
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getgc|unimplemented
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getreg|unimplemented
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getinstances|unimplemented
+2026-11-27T23:53:19.013Z,143.013123,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getnilinstances|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|gethui|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getrawmetatable|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|setreadonly|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getconnections|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|readfile|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|writefile|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|listfiles|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|request|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|Drawing|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|WebSocket|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|debug.getproto|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|debug.getlocal|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|setnamecallmethod|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|setfenv|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getmenv|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getsenv|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getcallingscript|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getscripts|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getscriptbytecode|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getscriptclosure|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getscriptfunction|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getscripthash|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getscriptthread|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getrunningscripts|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getloadedmodules|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getproperties|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getrenderproperty|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|sethiddenproperty|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|cloneref|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|compareinstances|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|isnetworkowner|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getcustomasset|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getfilesize|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|isfile|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|isfolder|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|makefolder|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|delfile|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|delfolder|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|appendfile|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|dofile|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|loadfile|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|encrypt|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|decrypt|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|generatebytes|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|generatekey|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getnamecallmethod|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|trampoline_call|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getscriptname|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getscriptpath|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|gethwid|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getclientid|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getdeviceid|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getroot|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getinstancesbyclass|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getchildren|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getdescendants|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getrawmetatable_protection|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|setreadonly_true|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|setreadonly_false|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|metatable_call|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|metatable_eq|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|metatable_index|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|metatable_newindex|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|metatable_tostring|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getgenv_isolation|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getgenv_persistence|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getrenv_environment|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getrenv_global|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|websocket_binary|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|websocket_close|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|websocket_connection_state|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|websocket_headers|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|websocket_onclose|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|websocket_onmessage|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|websocket_onopen|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|websocket_ping|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|websocket_send|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|request_body|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|request_headers|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|request_response|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|request_status|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|cloneclosure|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|closureaddress|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getclosureaddress|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|getclosureinfo|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|newlclosure|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|debug.getconstantcount|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|debug.getprotosinfo|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|debug.getstacksize|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|debug.getupvaluecount|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|debug.setlocal|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|debug.setupvalues|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|crypt.derivekey|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|crypt.digest|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|crypt.randomstring|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|crypt.rsa_decrypt|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|crypt.rsa_encrypt|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|crypt.sign|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|crypt.verify|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|NOPE|crypt.verify_signature|unimplemented
+2026-11-27T23:53:19.014Z,143.014130,cbec,6,Info [FLog::CreatorOutput] EUNC|PRELUDE|DONE|shims=8|runid=1795823599-2936
+2026-11-27T23:53:22.120Z,146.120605,cbec,6,Info [FLog::CreatorOutput] ✅ getrenv
+2026-11-27T23:53:22.120Z,146.120605,cbec,6,Info [FLog::CreatorOutput] ✅ hash
+2026-11-27T23:53:22.120Z,146.120605,cbec,6,Info [FLog::CreatorOutput] ✅ traceback
+2026-11-27T23:53:22.120Z,146.120605,cbec,6,Info [FLog::CreatorOutput] ✅ hmac
+2026-11-27T23:53:22.120Z,146.120605,cbec,6,Info [FLog::CreatorOutput] ✅ getgenv
+2026-11-27T23:53:22.120Z,146.120605,cbec,6,Info [FLog::CreatorOutput] ✅ generatekey
+2026-11-27T23:53:22.120Z,146.120605,cbec,6,Info [FLog::CreatorOutput] ✅ base64_encode
+2026-11-27T23:53:22.120Z,146.120605,cbec,6,Info [FLog::CreatorOutput] ✅ decrypt
+2026-11-27T23:53:22.120Z,146.120605,cbec,6,Info [FLog::CreatorOutput] ✅ getreg
+2026-11-27T23:53:22.120Z,146.120605,cbec,6,Info [FLog::CreatorOutput] ✅ base64_decode
+2026-11-27T23:53:22.120Z,146.120605,cbec,6,Info [FLog::CreatorOutput] ✅ getgc
+2026-11-27T23:53:22.120Z,146.120605,cbec,6,Info [FLog::CreatorOutput] ✅ getexecutorname
+2026-11-27T23:53:22.120Z,146.120605,cbec,6,Info [FLog::CreatorOutput] ✅ identifyexecutor
+2026-11-27T23:53:22.120Z,146.120605,cbec,6,Info [FLog::CreatorOutput] ✅ setconstant
+2026-11-27T23:53:22.120Z,146.120605,cbec,6,Info [FLog::CreatorOutput] ✅ getexecutorversion
+2026-11-27T23:53:22.120Z,146.120605,cbec,6,Info [FLog::CreatorOutput] ✅ getfilesize
+2026-11-27T23:53:22.120Z,146.120605,cbec,6,Info [FLog::CreatorOutput] ✅ getexecutorname
+2026-11-27T23:53:22.120Z,146.120605,cbec,6,Info [FLog::CreatorOutput] ✅ getexecutorversion
+2026-11-27T23:53:22.120Z,146.120605,cbec,6,Info [FLog::CreatorOutput] ✅ getgc
+2026-11-27T23:53:22.120Z,146.120605,cbec,6,Info [FLog::CreatorOutput] ✅ aes_encrypt
+2026-11-27T23:53:22.120Z,146.120605,cbec,6,Info [FLog::CreatorOutput] ✅ hash_sha256_vector
+2026-11-27T23:53:22.120Z,146.120605,cbec,6,Info [FLog::CreatorOutput] ✅ cloneclosure
+2026-11-27T23:53:22.120Z,146.120605,cbec,6,Info [FLog::CreatorOutput] ✅ newlclosure
+2026-11-27T23:53:22.120Z,146.120605,cbec,6,Info [FLog::CreatorOutput] ✅ websocket_connect
+2026-11-27T23:53:22.120Z,146.120605,cbec,6,Info [FLog::CreatorOutput] ✅ identifyexecutor
+2026-11-27T23:53:22.120Z,146.120605,cbec,6,Info [FLog::CreatorOutput] ✅ delfile
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ✅ aes_decrypt
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ✅ appendfile
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ✅ delfolder
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ✅ restorefunction
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ❌ loadstring
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ❌ encrypt
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ❌ generatebytes
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ❌ replaceclosure
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ listfiles
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ getdeviceid
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ getclientid
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ gethwid
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ setfilecontents
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ isfolder
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ getchildren
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ getconnections
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ getscriptname
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ isfile
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ cloneref
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ compareinstances
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ virtualinputmanager
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ request_status
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ postrequest
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ request_headers
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ http_request
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ readfile
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ makefolder
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ getrequest
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ roundtrip
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ writefile
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ request_response
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ httpget
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ httpget_async
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ request_body
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ loadfile
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ request
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ httppost
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ httppost_async
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ getdescendants
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ getroot
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ gethui
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ getscriptbytecode
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ getscriptclosure
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ getscriptfunction
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ getscripthash
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ getrunningscripts
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ getcallingscript
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ getloadedmodules
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ setreadonly_false
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ setreadonly_true
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ setreadonly
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ getscriptpath
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ getscriptthread
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ websocket_onclose
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ websocket_onmessage
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ websocket_onopen
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ getscripts
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ websocket_headers
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ websocket_close
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ websocket_connection_state
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ websocket_binary
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ gethiddenproperty
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ setrawmetatable
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ metatable_tostring
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ getrenderproperty
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ isnetworkowner
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ sethiddenproperty
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ getnamecallmethod
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ getproperties
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ getloadedmodules
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ getnilinstances
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ getinstances
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ getinstancesbyclass
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ setnamecallmethod
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ getrawmetatable
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ hookmetamethod
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ metatable_eq
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ metatable_index
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ metatable_newindex
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ getrawmetatable_protection
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ metatable_call
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ make_readonly
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ make_writeable
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ isreadonly
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ getfileextension
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ checkcaller
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ getcustomasset
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ getconnections
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ getconstant
+2026-11-27T23:53:22.121Z,146.121597,cbec,6,Info [FLog::CreatorOutput] ⏺️ getconstantcount
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ getconstants
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ verify_signature
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ sign
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ verify
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ rsa_encrypt
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ rsa_decrypt
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ getfenv
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ getlocal
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ getscriptclosure
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ getscriptfunction
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ getinfo
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ getregistry
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ getprotos
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ getprotosinfo
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ getproto
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ getstack
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ randomstring
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ digest
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ getnamecallmethod
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ hookfunction
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ hookmetamethod
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ iscclosure
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ getclosureinfo
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ clonefunction
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ closureaddress
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ checkclosure
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ random
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ isexecutorclosure
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ islclosure
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ base64_encode_binary
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ derivekey
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ isfunctionhooked
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ base64_decode_binary
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ setnamecallmethod
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ trampolinecall
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ newcclosure
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ getfilecontents
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ getstacksize
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ getupvaluecount
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ drawing_visible
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ getfenv
+2026-11-27T23:53:22.122Z,146.122589,cbec,6,Info [FLog::CreatorOutput] ⏺️ getgenv_isolation
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ getgenv_persistence
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ drawing_triangle
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ drawing_thickness
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ drawing_transparency
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ drawing_text
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ drawing_square
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ gethui
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ websocket_ping
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ dofile
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ getasset
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ getmenv
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ setfenv
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ getrenv_global
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ getsenv
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ getrenv_environment
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ getupvalue
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ drawing_size
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ drawing_quad
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ setupvalue
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ setupvalues
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ drawing_circle
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ drawing_clear
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ setstack
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ setfenv
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ setlocal
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ getupvalues
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ drawing_remove
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ drawing_color
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ drawing_font
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ drawing_new
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ drawing_position
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ drawing_filled
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ drawing_line
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ drawing_image
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ drawing_isrenderobj
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ drawing_getobjects
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⏺️ websocket_send
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] 💉 Executor: executor-rebuild executor-rebuild 0.1
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ⌛ Took: 0.00s
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] 📊 Passed: 30 | Failed: 4 | Unknown: 161 | Skipped: 0
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] 📄 Score: 15.38%
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] 🧪 Subtests: 0 | ✅ 0 | ❌ 0 | ⏺️ 0 | 🔳 0
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] EUNC|SUM|1795823599-2936|total=195|pass=30|not_passed=4|unknown=161|skipped=0|score=15.38
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|environment|getrenv|pass|0.000|API returned a value
+2026-11-27T23:53:22.123Z,146.123581,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|crypt|hash|pass|0.000|Hash returned a non-empty string
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|debug|traceback|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|crypt|hmac|pass|0.000|HMAC returned a non-empty string
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|environment|getgenv|pass|0.000|API returned a value
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|crypt|generatekey|pass|0.000|Generated a non-empty key
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|crypt|base64_encode|pass|0.000|Encoded Base64 correctly
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|crypt|decrypt|pass|0.000|Decrypt returned a string
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|environment|getreg|pass|0.000|API returned a value
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|crypt|base64_decode|pass|0.000|Decoded Base64 correctly
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|environment|getgc|pass|0.000|API returned a value
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|environment|getexecutorname|pass|0.000|API returned a value
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|identification|identifyexecutor|pass|0.000|API returned a value
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|debug|setconstant|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|environment|getexecutorversion|pass|0.000|API returned a value
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|filesystem|getfilesize|pass|0.000|API returned a non-nil result
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|identification|getexecutorname|pass|0.000|API returned a value
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|identification|getexecutorversion|pass|0.000|API returned a value
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|debug|getgc|pass|0.001|API returned a value
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|crypt|aes_encrypt|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|crypt|hash_sha256_vector|pass|0.000|SHA-256 known-answer vector matched
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|closures|cloneclosure|pass|0.000|Clone preserved behavior
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|closures|newlclosure|pass|0.000|Wrapped function preserved behavior
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|websocket|websocket_connect|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|environment|identifyexecutor|pass|0.000|API returned a value
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|filesystem|delfile|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|crypt|aes_decrypt|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|filesystem|appendfile|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|filesystem|delfolder|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|closures|restorefunction|pass|0.000|restorefunction accepted a function
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|scripts|loadstring|not_passed|0.000|API raised: loadstring() is not available
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|crypt|encrypt|not_passed|0.000|Encrypt returned a string
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|crypt|generatebytes|not_passed|0.000|Generated 16 bytes
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|closures|replaceclosure|not_passed|0.000|Target function was replaced
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|filesystem|listfiles|unknown|0.000|API unavailable: listfiles
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|identification|getdeviceid|unknown|0.000|API unavailable: getdeviceid
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|identification|getclientid|unknown|0.000|API unavailable: getclientid
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|identification|gethwid|unknown|0.000|API unavailable: gethwid
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|filesystem|setfilecontents|unknown|0.000|API unavailable: writefile
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|filesystem|isfolder|unknown|0.000|API unavailable: isfolder
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|instances|getchildren|unknown|0.000|API unavailable: getchildren
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|instances|getconnections|unknown|0.000|API unavailable: getconnections
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|identification|getscriptname|unknown|0.000|API unavailable: getscriptname
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|filesystem|isfile|unknown|0.000|API unavailable: isfile
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|instances|cloneref|unknown|0.000|API unavailable: cloneref
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|instances|compareinstances|unknown|0.000|API unavailable: compareinstances
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|input|virtualinputmanager|unknown|0.000|Module loading failed: engine:3675: attempt to index nil with 'Parent'
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|http|request_status|unknown|0.000|API unavailable: request_status
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|http|postrequest|unknown|0.000|API unavailable: request
+2026-11-27T23:53:22.124Z,146.124573,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|http|request_headers|unknown|0.000|API unavailable: request_headers
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|http|http_request|unknown|0.000|API unavailable: request
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|filesystem|readfile|unknown|0.000|API unavailable: readfile
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|filesystem|makefolder|unknown|0.000|API unavailable: makefolder
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|http|getrequest|unknown|0.000|API unavailable: request
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|filesystem|roundtrip|unknown|0.000|writefile/readfile/delfile required
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|filesystem|writefile|unknown|0.000|API unavailable: writefile
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|http|request_response|unknown|0.000|API unavailable: request_response
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|http|httpget|unknown|0.000|API unavailable: httpget
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|http|httpget_async|unknown|0.000|API unavailable: httpget
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|http|request_body|unknown|0.000|API unavailable: request_body
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|filesystem|loadfile|unknown|0.000|API unavailable: loadfile
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|http|request|unknown|0.000|API unavailable: request
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|http|httppost|unknown|0.000|API unavailable: httppost
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|http|httppost_async|unknown|0.000|API unavailable: httppost
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|instances|getdescendants|unknown|0.000|API unavailable: getdescendants
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|instances|getroot|unknown|0.000|API unavailable: getroot
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|instances|gethui|unknown|0.000|API unavailable: gethui
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|scripts|getscriptbytecode|unknown|0.000|API unavailable: getscriptbytecode
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|scripts|getscriptclosure|unknown|0.000|API unavailable: getscriptclosure
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|scripts|getscriptfunction|unknown|0.000|API unavailable: getscriptfunction
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|scripts|getscripthash|unknown|0.000|API unavailable: getscripthash
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|scripts|getrunningscripts|unknown|0.000|API unavailable: getrunningscripts
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|scripts|getcallingscript|unknown|0.000|API unavailable: getcallingscript
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|scripts|getloadedmodules|unknown|0.000|API unavailable: getloadedmodules
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|metatables|setreadonly_false|unknown|0.000|API unavailable: setreadonly_false
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|metatables|setreadonly_true|unknown|0.000|API unavailable: setreadonly_true
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|metatables|setreadonly|unknown|0.000|API unavailable: setreadonly
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|scripts|getscriptpath|unknown|0.000|API unavailable: getscriptpath
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|scripts|getscriptthread|unknown|0.000|API unavailable: getscriptthread
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|websocket|websocket_onclose|unknown|0.000|API unavailable: websocket_onclose
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|websocket|websocket_onmessage|unknown|0.000|API unavailable: websocket_onmessage
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|websocket|websocket_onopen|unknown|0.000|API unavailable: websocket_onopen
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|scripts|getscripts|unknown|0.000|API unavailable: getscripts
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|websocket|websocket_headers|unknown|0.000|API unavailable: websocket_headers
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|websocket|websocket_close|unknown|0.000|API unavailable: websocket_close
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|websocket|websocket_connection_state|unknown|0.000|API unavailable: websocket_connection_state
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|websocket|websocket_binary|unknown|0.000|API unavailable: websocket_binary
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|instances|gethiddenproperty|unknown|0.000|API unavailable: gethiddenproperty
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|metatables|setrawmetatable|unknown|0.000|API unavailable: setrawmetatable
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|metatables|metatable_tostring|unknown|0.000|API unavailable: metatable_tostring
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|instances|getrenderproperty|unknown|0.000|API unavailable: getrenderproperty
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|instances|isnetworkowner|unknown|0.000|API unavailable: isnetworkowner
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|instances|sethiddenproperty|unknown|0.000|API unavailable: sethiddenproperty
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|metatables|getnamecallmethod|unknown|0.000|API unavailable: getnamecallmethod
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|instances|getproperties|unknown|0.000|API unavailable: getproperties
+2026-11-27T23:53:22.125Z,146.125565,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|instances|getloadedmodules|unknown|0.000|API unavailable: getloadedmodules
+2026-11-27T23:53:22.126Z,146.126556,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|instances|getnilinstances|unknown|0.000|API unavailable: getnilinstances
+2026-11-27T23:53:22.126Z,146.126556,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|instances|getinstances|unknown|0.000|API unavailable: getinstances
+2026-11-27T23:53:22.126Z,146.126556,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|instances|getinstancesbyclass|unknown|0.000|API unavailable: getinstancesbyclass
+2026-11-27T23:53:22.126Z,146.126556,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|metatables|setnamecallmethod|unknown|0.000|API unavailable: setnamecallmethod
+2026-11-27T23:53:22.126Z,146.126556,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|metatables|getrawmetatable|unknown|0.000|API unavailable: getrawmetatable
+2026-11-27T23:53:22.126Z,146.126556,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|metatables|hookmetamethod|unknown|0.000|API unavailable: hookmetamethod
+2026-11-27T23:53:22.126Z,146.126556,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|metatables|metatable_eq|unknown|0.000|API unavailable: metatable_eq
+2026-11-27T23:53:22.126Z,146.126556,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|metatables|metatable_index|unknown|0.000|API unavailable: metatable_index
+2026-11-27T23:53:22.126Z,146.126556,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|metatables|metatable_newindex|unknown|0.000|API unavailable: metatable_newindex
+2026-11-27T23:53:22.126Z,146.126556,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|metatables|getrawmetatable_protection|unknown|0.000|API unavailable: getrawmetatable_protection
+2026-11-27T23:53:22.126Z,146.126556,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|metatables|metatable_call|unknown|0.000|API unavailable: metatable_call
+2026-11-27T23:53:22.126Z,146.126556,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|metatables|make_readonly|unknown|0.000|API unavailable: makereadonly
+2026-11-27T23:53:22.126Z,146.126556,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|metatables|make_writeable|unknown|0.000|API unavailable: makewriteable
+2026-11-27T23:53:22.126Z,146.126556,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|metatables|isreadonly|unknown|0.000|API unavailable: isreadonly
+2026-11-27T23:53:22.126Z,146.126556,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|filesystem|getfileextension|unknown|0.000|API unavailable: getfileextension
+2026-11-27T23:53:22.126Z,146.126556,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|closures|checkcaller|unknown|0.000|checkcaller unavailable
+2026-11-27T23:53:22.126Z,146.126556,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|filesystem|getcustomasset|unknown|0.000|API unavailable: getcustomasset
+2026-11-27T23:53:22.126Z,146.126556,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|debug|getconnections|unknown|0.000|API unavailable: getconnections
+2026-11-27T23:53:22.126Z,146.126556,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|debug|getconstant|unknown|0.000|API unavailable: debug.getconstant
+2026-11-27T23:53:22.126Z,146.126556,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|debug|getconstantcount|unknown|0.000|API unavailable: debug.getconstantcount
+2026-11-27T23:53:22.126Z,146.126556,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|debug|getconstants|unknown|0.000|API unavailable: debug.getconstants
+2026-11-27T23:53:22.126Z,146.126556,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|crypt|verify_signature|unknown|0.000|API unavailable: crypt.verify_signature
+2026-11-27T23:53:22.126Z,146.126556,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|crypt|sign|unknown|0.000|API unavailable: crypt.sign
+2026-11-27T23:53:22.126Z,146.126556,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|crypt|verify|unknown|0.000|API unavailable: crypt.verify
+2026-11-27T23:53:22.126Z,146.126556,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|crypt|rsa_encrypt|unknown|0.000|API unavailable: crypt.rsa_encrypt
+2026-11-27T23:53:22.126Z,146.126556,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|crypt|rsa_decrypt|unknown|0.000|API unavailable: crypt.rsa_decrypt
+2026-11-27T23:53:22.126Z,146.126556,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|debug|getfenv|unknown|0.000|API unavailable: debug.getfenv
+2026-11-27T23:53:22.126Z,146.126556,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|debug|getlocal|unknown|0.000|API unavailable: debug.getlocal
+2026-11-27T23:53:22.126Z,146.126556,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|debug|getscriptclosure|unknown|0.000|API unavailable: getscriptclosure
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|debug|getscriptfunction|unknown|0.000|API unavailable: getscriptfunction
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|debug|getinfo|unknown|0.000|API unavailable: debug.getinfo
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|debug|getregistry|unknown|0.000|API unavailable: debug.getregistry
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|debug|getprotos|unknown|0.000|API unavailable: debug.getprotos
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|debug|getprotosinfo|unknown|0.000|API unavailable: debug.getprotosinfo
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|debug|getproto|unknown|0.000|API unavailable: debug.getproto
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|debug|getstack|unknown|0.000|API unavailable: debug.getstack
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|crypt|randomstring|unknown|0.000|API unavailable: crypt.randomstring
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|crypt|digest|unknown|0.000|API unavailable: crypt.digest
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|closures|getnamecallmethod|unknown|0.000|getnamecallmethod unavailable
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|closures|hookfunction|unknown|0.000|hookfunction unavailable
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|closures|hookmetamethod|unknown|0.000|hookmetamethod unavailable
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|closures|iscclosure|unknown|0.000|iscclosure unavailable
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|closures|getclosureinfo|unknown|0.000|getclosureinfo unavailable
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|closures|clonefunction|unknown|0.000|clonefunction unavailable
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|closures|closureaddress|unknown|0.000|Closure address function unavailable
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|closures|checkclosure|unknown|0.000|checkclosure unavailable
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|crypt|random|unknown|0.000|API unavailable: crypt.random
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|closures|isexecutorclosure|unknown|0.000|isexecutorclosure unavailable
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|closures|islclosure|unknown|0.000|islclosure unavailable
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|crypt|base64_encode_binary|unknown|0.000|API unavailable: crypt.base64encode
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|crypt|derivekey|unknown|0.000|API unavailable: crypt.derivekey
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|closures|isfunctionhooked|unknown|0.000|isfunctionhooked unavailable
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|crypt|base64_decode_binary|unknown|0.000|API unavailable: crypt.base64decode
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|closures|setnamecallmethod|unknown|0.000|setnamecallmethod unavailable
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|closures|trampolinecall|unknown|0.000|API unavailable: trampoline_call
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|closures|newcclosure|unknown|0.000|newcclosure unavailable
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|filesystem|getfilecontents|unknown|0.000|API unavailable: readfile
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|debug|getstacksize|unknown|0.000|API unavailable: debug.getstacksize
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|debug|getupvaluecount|unknown|0.000|API unavailable: debug.getupvaluecount
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|drawing|drawing_visible|unknown|0.000|API unavailable: Drawing
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|environment|getfenv|unknown|0.000|API unavailable: debug.getfenv
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|environment|getgenv_isolation|unknown|0.000|API unavailable: getgenv_isolation
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|environment|getgenv_persistence|unknown|0.000|API unavailable: getgenv_persistence
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|drawing|drawing_triangle|unknown|0.000|API unavailable: Drawing
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|drawing|drawing_thickness|unknown|0.000|API unavailable: Drawing
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|drawing|drawing_transparency|unknown|0.000|API unavailable: Drawing
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|drawing|drawing_text|unknown|0.000|API unavailable: Drawing
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|drawing|drawing_square|unknown|0.000|API unavailable: Drawing
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|environment|gethui|unknown|0.000|API unavailable: gethui
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|websocket|websocket_ping|unknown|0.000|API unavailable: websocket_ping
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|filesystem|dofile|unknown|0.000|API unavailable: dofile
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|filesystem|getasset|unknown|0.000|API unavailable: getcustomasset
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|environment|getmenv|unknown|0.000|API unavailable: getmenv
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|environment|setfenv|unknown|0.000|API unavailable: debug.setfenv
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|environment|getrenv_global|unknown|0.000|API unavailable: getrenv_global
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|environment|getsenv|unknown|0.000|API unavailable: getsenv
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|environment|getrenv_environment|unknown|0.000|API unavailable: getrenv_environment
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|debug|getupvalue|unknown|0.000|API unavailable: debug.getupvalue
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|drawing|drawing_size|unknown|0.000|API unavailable: Drawing
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|drawing|drawing_quad|unknown|0.000|API unavailable: Drawing
+2026-11-27T23:53:22.127Z,146.127548,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|debug|setupvalue|unknown|0.000|API unavailable: debug.setupvalue
+2026-11-27T23:53:22.128Z,146.128540,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|debug|setupvalues|unknown|0.000|API unavailable: debug.setupvalues
+2026-11-27T23:53:22.128Z,146.128540,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|drawing|drawing_circle|unknown|0.000|API unavailable: Drawing
+2026-11-27T23:53:22.128Z,146.128540,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|drawing|drawing_clear|unknown|0.000|API unavailable: Drawing
+2026-11-27T23:53:22.128Z,146.128540,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|debug|setstack|unknown|0.000|API unavailable: debug.setstack
+2026-11-27T23:53:22.128Z,146.128540,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|debug|setfenv|unknown|0.000|API unavailable: debug.setfenv
+2026-11-27T23:53:22.128Z,146.128540,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|debug|setlocal|unknown|0.000|API unavailable: debug.setlocal
+2026-11-27T23:53:22.128Z,146.128540,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|debug|getupvalues|unknown|0.000|API unavailable: debug.getupvalues
+2026-11-27T23:53:22.128Z,146.128540,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|drawing|drawing_remove|unknown|0.000|API unavailable: Drawing
+2026-11-27T23:53:22.128Z,146.128540,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|drawing|drawing_color|unknown|0.000|API unavailable: Drawing
+2026-11-27T23:53:22.128Z,146.128540,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|drawing|drawing_font|unknown|0.000|API unavailable: Drawing
+2026-11-27T23:53:22.128Z,146.128540,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|drawing|drawing_new|unknown|0.000|API unavailable: Drawing
+2026-11-27T23:53:22.128Z,146.128540,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|drawing|drawing_position|unknown|0.000|API unavailable: Drawing
+2026-11-27T23:53:22.128Z,146.128540,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|drawing|drawing_filled|unknown|0.000|API unavailable: Drawing
+2026-11-27T23:53:22.128Z,146.128540,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|drawing|drawing_line|unknown|0.000|API unavailable: Drawing
+2026-11-27T23:53:22.128Z,146.128540,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|drawing|drawing_image|unknown|0.000|API unavailable: Drawing
+2026-11-27T23:53:22.128Z,146.128540,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|drawing|drawing_isrenderobj|unknown|0.000|API unavailable: Drawing
+2026-11-27T23:53:22.128Z,146.128540,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|drawing|drawing_getobjects|unknown|0.000|API unavailable: Drawing
+2026-11-27T23:53:22.128Z,146.128540,cbec,6,Info [FLog::CreatorOutput] EUNC|T|1795823599-2936|websocket|websocket_send|unknown|0.000|API unavailable: websocket_send
+2026-11-27T23:53:22.128Z,146.128540,cbec,6,Info [FLog::CreatorOutput] EUNC|DONE|1795823599-2936|3.12
+2026-11-27T23:53:23.637Z,147.637787,c2a4,6 [FLog::Output] Studio D3D9 GPU: AMD Radeon RX 9060 XT
+2026-11-27T23:53:23.637Z,147.637787,c2a4,6 [FLog::Output] Studio D3D9 GPU: Vendor 1002 Device 7590
+2026-11-27T23:53:23.637Z,147.637787,c2a4,6 [FLog::Output] Studio D3D9 Driver: atidx9loader64.dll 32.0.21030.2001
+2026-11-27T23:53:23.639Z,147.639786,c2a4,6 [FLog::Output] ESGamePerfMonitor GPU: Vendor 00001002 Device 00007590
+2026-11-27T23:53:23.639Z,147.639786,c2a4,6 [FLog::Output] ESGamePerfMonitor GPU: SubSys 063d1043 Revision 000000c0
+2026-11-27T23:53:23.639Z,147.639786,c2a4,6 [FLog::Output] ESGamePerfMonitor GPU: DedicatedVidMem 17095983104 DedicatedSysMem 0 SharedSystemMemory 16704499712

@@ -24,6 +24,7 @@ Only numbers produced by the suites themselves are recorded. Failed or skipped t
 | 2026-11-27 | 1795818382-1379 | 49 | 5 | 141 | 25.13% | alias3: instance children/descendants/by class, crypt table, request wrapper |
 | 2026-11-27 | 1795818685-5874 | 57 | 9 | 129 | 29.23% | scripts/instances/debug wrappers, closure aliases, crypt table |
 | 2026-11-27 | 1795820357-5539 | 64 | 9 | 122 | 32.82% | signals/fire, WebSocket, Drawing, GC and debug bridges integrated |
+| 2026-11-28 | 1795823599-2936 | 30 | 4 | 161 | 15.38% | regression: native global registration shadowed the Lua wrapper layer; fix by moving wrappers into engine env |
 
 Unknown means the API does not exist yet, so it is the backlog counter. Not passed means the API exists but real behaviour did not satisfy the check. Both are counted against the score, exactly as the suite does.
 
@@ -31,7 +32,7 @@ Unknown means the API does not exist yet, so it is the backlog counter. Not pass
 
 | Suite | Status | Blocker |
 | --- | --- | --- |
-| UNC | not run yet | runner wiring plus live network; 83 scoring checks |
+| UNC | 3 of 83 (4 percent), 80 failed, 17 missing aliases, 2026-11-28 | full suite now executes; behaviour gaps are the blocker, raw output in docs/evidence/unc-2026-11-28.txt |
 | sUNC | not run yet | needs the Discord-gated test place link for place <sunc-place-id> |
 | Myriad | not run yet | needs place 79035306837882 with its connected RemoteEvent |
 
