@@ -1,6 +1,7 @@
-﻿#include "ui.h"
+#include "ui.h"
 #include "../graphics.h"
 #include "ui_settings.h"
+#include "madium_shell.hpp"
 
 #include <imgui/imgui.h>
 #include <imgui/imgui_internal.h>
@@ -134,6 +135,7 @@ void module::core::graphics::ui::c_ui::close_tab(int index)
 void module::core::graphics::ui::c_ui::initialize()
 {
     add_tab(("tab 1"), ("print('updated')"));
+    madium::initialize();
 }
 
 static void execute_script(const std::string& src)
@@ -562,11 +564,21 @@ static void render_settings_tab(float scale)
 
 void module::core::graphics::ui::c_ui::draw_overlay()
 {
+    // The shell carries its own status bar, so the legacy watermark stays out of its way.
+    if (madium::enabled())
+        return;
+
     draw_watermark(c_graphics::dpi_scale);
 }
 
 void module::core::graphics::ui::c_ui::draw()
 {
+    if (madium::enabled())
+    {
+        madium::draw();
+        return;
+    }
+
     using namespace ImGui;
     static bool is_collapsed = false;
     const float scale = c_graphics::dpi_scale;

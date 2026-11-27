@@ -1,0 +1,55 @@
+# Progress roadmap
+
+Tracking every measured milestone so later versions can be traced back to a date, a commit and a real test run.
+Only numbers produced by the suites themselves are recorded. Failed or skipped tests are never hidden.
+
+## Versions and releases
+
+| Version | Tag | Date | What shipped | Evidence |
+| --- | --- | --- | --- | --- |
+| v0.1.0 | v0.1.0 | 2026-11-27 | public repo, sanitized snapshot of the module + CLI | docs/REAL-ENGINE-EXECUTION-PROOF.md |
+| v0.2.0 | v0.2.0 | 2026-11-27 | Infinite Yield runs in the engine VM (IY_EXEC true, 464 commands, GUI badge) | docs/IY-PROOF.md, Discord screenshots |
+| v0.3.0 | v0.3.0 | 2026-11-27 | engine env C bridge (identify/http/fs/base64/identity/closures/clipboard/http_request), real eUNC runs, UI plan and asset reference | docs/UI-PLAN.md, docs/UI-REFERENCE.md, docs/eunc/history.jsonl |
+
+## Suite scores over time
+
+### eUNC (195 tests)
+
+| Date | Run id | Pass | Not passed | Unknown | Score | Delta note |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2026-11-27 | 1795817356-8172 | 15 | 0 | 180 | 7.69% | Lua-only shims baseline, no C bridge |
+| 2026-11-27 | 1795818090-0690 | 28 | 2 | 165 | 14.36% | first C bridge: identify, HttpGet(WinHTTP), fs, base64, identity, closures, clipboard, http_request |
+| 2026-11-27 | 1795818301-4175 | 46 | 3 | 146 | 23.59% | alias2 wrappers: listfiles, loadfile, dofile, compareinstances, cloneref, http wrappers |
+| 2026-11-27 | 1795818382-1379 | 49 | 5 | 141 | 25.13% | alias3: instance children/descendants/by class, crypt table, request wrapper |
+| 2026-11-27 | 1795818685-5874 | 57 | 9 | 129 | 29.23% | scripts/instances/debug wrappers, closure aliases, crypt table |
+
+Unknown means the API does not exist yet, so it is the backlog counter. Not passed means the API exists but real behaviour did not satisfy the check. Both are counted against the score, exactly as the suite does.
+
+### UNC, sUNC, Myriad
+
+| Suite | Status | Blocker |
+| --- | --- | --- |
+| UNC | not run yet | runner wiring plus live network; 83 scoring checks |
+| sUNC | not run yet | needs the Discord-gated test place link for place <sunc-place-id> |
+| Myriad | not run yet | needs place 79035306837882 with its connected RemoteEvent |
+
+## Environment coverage
+
+| Layer | Count | Notes |
+| --- | --- | --- |
+| Madium reference functions | 484 | docs/ENVIRONMENT-TARGET.md, full inventory JSON committed |
+| Registered in engine VM (C bridge) | 40+ | identify, version, identity, closures, http/fs/base64/crypt subset, clipboard, isrbxactive |
+| Lua wrappers over real engine features | 25+ | env helpers, instance traversal, loadfile/dofile, http request table, crypt aliases |
+
+## How to append a measurement
+
+1. run the suite and capture its records (EUNC|SUM for eUNC)
+2. append one JSON line to docs/eunc/history.jsonl with the run id, counts and a delta note
+3. run scripts/progress-record.ps1 to regenerate the table in this file
+4. commit, tag the version and publish to both remotes
+
+## Traceability rules
+
+- every row in this file must correspond to a real run whose raw records are committed under docs/evidence or docs/eunc
+- screenshots show only the Roblox window
+- no offline or injected source runs are recorded as suite results

@@ -1,0 +1,5 @@
+{"ts":"2026-11-27T21:41:29Z","runid":"1795817356-8172","suite":"eUNC","total":195,"pass":15,"not_passed":0,"unknown":180,"skipped":0,"score":7.69,"note":"Lua-only shims baseline, no C bridge"}
+{"ts":"2026-11-27T21:48:29Z","runid":"1795818090-0690","suite":"eUNC","total":195,"pass":28,"not_passed":2,"unknown":165,"skipped":0,"score":14.36,"note":"first C bridge: identify, HttpGet(WinHTTP), fs, base64, identity, closures, clipboard, http_request"}
+{"ts":"2026-11-27T22:01:01Z","runid":"1795818301-4175","suite":"eUNC","total":195,"pass":46,"not_passed":3,"unknown":146,"skipped":0,"score":23.59,"note":"alias2 wrappers: listfiles, loadfile, dofile, compareinstances, cloneref, http wrappers"}
+{"ts":"2026-11-27T22:06:22Z","runid":"1795818382-1379","suite":"eUNC","total":195,"pass":49,"not_passed":5,"unknown":141,"skipped":0,"score":25.13,"note":"alias3: instance children/descendants/by class, crypt table, request wrapper"}
+{"ts":"2026-11-27T22:31:27Z","runid":"1795818685-5874","suite":"eUNC","total":195,"pass":57,"not_passed":9,"unknown":129,"skipped":0,"score":29.23,"note":"scripts/instances/debug wrappers, closure aliases, crypt table"}

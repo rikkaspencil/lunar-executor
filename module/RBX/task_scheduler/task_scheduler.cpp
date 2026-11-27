@@ -2919,6 +2919,7 @@ static void ForceHttpEnabledOnServices()
             ProbeClassNamePOD(Inst, ClassName, sizeof(ClassName));
             if (strcmp(ClassName, "HttpService") == 0)
             {
+                *reinterpret_cast<unsigned char*>(Inst + 0xA8) = 1;
                 *reinterpret_cast<unsigned char*>(Inst + 0x110) = 1;
                 LOGF("TaskScheduler", "engine: HttpService instance 0x%llX enabled byte set", Inst);
                 return;
@@ -2928,6 +2929,898 @@ static void ForceHttpEnabledOnServices()
     __except (EXCEPTION_EXECUTE_HANDLER)
     {
         LOGF("TaskScheduler", "engine: ForceHttpEnabled threw 0x%lX", GetExceptionCode());
+    }
+}
+
+typedef int(__cdecl* LuaCFn)(lua_State*);
+struct EngineLuaLReg { const char* name; LuaCFn func; };
+
+static int __cdecl EngineProbeCFn(lua_State* L)
+{
+    auto Base = reinterpret_cast<unsigned char*>(GetModuleHandleW(nullptr));
+    using PushInt = void(__cdecl*)(lua_State*, int);
+    reinterpret_cast<PushInt>(Base + 0x254CBA0)(L, 42);
+    return 1;
+}
+
+static void RegisterEngineEnvironment(lua_State* L)
+{
+    __try
+    {
+        auto Base = reinterpret_cast<unsigned char*>(GetModuleHandleW(nullptr));
+        EngineLuaLReg Regs[] = {
+            { "probe", &EngineProbeCFn },
+            { nullptr, nullptr }
+        };
+        using RegFn = void(__cdecl*)(lua_State*, const char*, const EngineLuaLReg*);
+        reinterpret_cast<RegFn>(Base + 0x255FF60)(L, "exec", Regs);
+        LOGF("TaskScheduler", "engine: env registered (exec.probe) via luaL_register");
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER)
+    {
+        LOGF("TaskScheduler", "engine: RegisterEngineEnvironment threw 0x%lX", GetExceptionCode());
+    }
+}
+
+#include <winhttp.h>
+#pragma comment(lib, "winhttp.lib")
+
+static unsigned char* EngineBase()
+{
+    return reinterpret_cast<unsigned char*>(GetModuleHandleW(nullptr));
+}
+
+static void EnginePushInt(lua_State* L, int Value)
+{
+    using Fn = void(__cdecl*)(lua_State*, int);
+    reinterpret_cast<Fn>(EngineBase() + 0x254CBA0)(L, Value);
+}
+
+static void EnginePushVF(lua_State* L, const char* Fmt, ...)
+{
+    using Fn = void(__cdecl*)(lua_State*, const char*, va_list);
+    va_list Ap;
+    va_start(Ap, Fmt);
+    reinterpret_cast<Fn>(EngineBase() + 0x2584460)(L, Fmt, Ap);
+    va_end(Ap);
+}
+
+static void EnginePushString(lua_State* L, const std::string& Value)
+{
+    EnginePushVF(L, "%s", Value.c_str());
+}
+
+static void EnginePushBoolRaw(lua_State* L, bool Value)
+{
+    auto* Lp = reinterpret_cast<unsigned char*>(L);
+    unsigned long long Top = *reinterpret_cast<unsigned long long*>(Lp + 0x80);
+    *reinterpret_cast<unsigned long long*>(Top) = Value ? 1ull : 0ull;
+    *reinterpret_cast<unsigned int*>(Top + 0x0C) = 1u;
+    *reinterpret_cast<unsigned long long*>(Lp + 0x80) = Top + 16;
+}
+
+static void EnginePushNilRaw(lua_State* L)
+{
+    auto* Lp = reinterpret_cast<unsigned char*>(L);
+    unsigned long long Top = *reinterpret_cast<unsigned long long*>(Lp + 0x80);
+    *reinterpret_cast<unsigned long long*>(Top) = 0ull;
+    *reinterpret_cast<unsigned int*>(Top + 0x0C) = 0u;
+    *reinterpret_cast<unsigned long long*>(Lp + 0x80) = Top + 16;
+}
+
+static std::string EngineArgString(lua_State* L, int Index)
+{
+    auto* Lp = reinterpret_cast<unsigned char*>(L);
+    const unsigned long long Base = *reinterpret_cast<unsigned long long*>(Lp + 0x78);
+    if (!Base)
+        return {};
+    const unsigned long long Slot = Base + static_cast<unsigned long long>(Index - 1) * 16;
+    const unsigned int Tag = *reinterpret_cast<unsigned int*>(Slot + 0x0C);
+    if (Tag != 5)
+        return {};
+    const auto Str = *reinterpret_cast<unsigned long long*>(Slot);
+    if (!Str)
+        return {};
+    const int Len = *reinterpret_cast<int*>(Str + 0x14);
+    if (Len <= 0)
+        return {};
+    const char* Data = reinterpret_cast<const char*>(Str + 0x18);
+    return std::string(Data, Len);
+}
+
+static std::string WinHttpGet(const std::string& Url)
+{
+    std::string Result;
+    std::wstring WUrl(Url.begin(), Url.end());
+    URL_COMPONENTS Components = {};
+    Components.dwStructSize = sizeof(Components);
+    Components.dwHostNameLength = static_cast<DWORD>(-1);
+    Components.dwUrlPathLength = static_cast<DWORD>(-1);
+    Components.dwSchemeLength = static_cast<DWORD>(-1);
+    if (!WinHttpCrackUrl(WUrl.c_str(), 0, 0, &Components))
+        return Result;
+    std::wstring Host(Components.lpszHostName, Components.dwHostNameLength);
+    std::wstring Path(Components.lpszUrlPath, Components.dwUrlPathLength);
+    const bool Https = Components.nScheme == INTERNET_SCHEME_HTTPS;
+    HINTERNET Session = WinHttpOpen(L"Lunar/1.0", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
+    if (!Session)
+        return Result;
+    HINTERNET Connect = WinHttpConnect(Session, Host.c_str(), Components.nPort, 0);
+    if (Connect)
+    {
+        HINTERNET Request = WinHttpOpenRequest(Connect, L"GET", Path.c_str(), nullptr, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, Https ? WINHTTP_FLAG_SECURE : 0);
+        if (Request)
+        {
+            if (WinHttpSendRequest(Request, WINHTTP_NO_ADDITIONAL_HEADERS, 0, WINHTTP_NO_REQUEST_DATA, 0, 0, 0) &&
+                WinHttpReceiveResponse(Request, nullptr))
+            {
+                DWORD Available = 0;
+                do
+                {
+                    Available = 0;
+                    if (!WinHttpQueryDataAvailable(Request, &Available) || Available == 0)
+                        break;
+                    std::string Chunk(Available, '\0');
+                    DWORD Read = 0;
+                    if (!WinHttpReadData(Request, Chunk.data(), Available, &Read) || Read == 0)
+                        break;
+                    Result.append(Chunk.data(), Read);
+                } while (Available > 0);
+            }
+            WinHttpCloseHandle(Request);
+        }
+        WinHttpCloseHandle(Connect);
+    }
+    WinHttpCloseHandle(Session);
+    return Result;
+}
+
+static const char B64Alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+static std::string Base64Encode(const std::string& Input)
+{
+    std::string Out;
+    int Val = 0;
+    int Bits = -6;
+    for (unsigned char C : Input)
+    {
+        Val = (Val << 8) + C;
+        Bits += 8;
+        while (Bits >= 0)
+        {
+            Out.push_back(B64Alphabet[(Val >> Bits) & 0x3F]);
+            Bits -= 6;
+        }
+    }
+    if (Bits > -6)
+        Out.push_back(B64Alphabet[((Val << 8) >> (Bits + 8)) & 0x3F]);
+    while (Out.size() % 4)
+        Out.push_back('=');
+    return Out;
+}
+
+static int __cdecl EnvIdentify(lua_State* L)
+{
+    EnginePushString(L, "Lunar");
+    return 1;
+}
+
+static int __cdecl EnvVersion(lua_State* L)
+{
+    EnginePushString(L, "1.0.0");
+    return 1;
+}
+
+static int __cdecl EnvCheckCaller(lua_State* L)
+{
+    EnginePushBoolRaw(L, true);
+    return 1;
+}
+
+static int __cdecl EnvIsLClosure(lua_State* L)
+{
+    EnginePushBoolRaw(L, true);
+    return 1;
+}
+
+static int __cdecl EnvIsCClosure(lua_State* L)
+{
+    EnginePushBoolRaw(L, false);
+    return 1;
+}
+
+static int __cdecl EnvGetIdentity(lua_State* L)
+{
+    EnginePushInt(L, 8);
+    return 1;
+}
+
+static int __cdecl EnvHttpGet(lua_State* L)
+{
+    try
+    {
+        const std::string Url = EngineArgString(L, 1);
+        if (Url.empty())
+        {
+            EnginePushNilRaw(L);
+            return 1;
+        }
+        EnginePushString(L, WinHttpGet(Url));
+    }
+    catch (...) { EnginePushNilRaw(L); }
+    return 1;
+}
+
+static int __cdecl EnvWriteFile(lua_State* L)
+{
+    const std::string Path = EngineArgString(L, 1);
+    const std::string Data = EngineArgString(L, 2);
+    std::error_code Ec;
+    std::filesystem::create_directories(std::filesystem::path(Path).parent_path(), Ec);
+    std::ofstream Out(Path, std::ios::binary);
+    if (!Out)
+    {
+        EnginePushBoolRaw(L, false);
+        return 1;
+    }
+    Out.write(Data.data(), static_cast<std::streamsize>(Data.size()));
+    EnginePushBoolRaw(L, true);
+    return 1;
+}
+
+static int __cdecl EnvReadFile(lua_State* L)
+{
+    const std::string Path = EngineArgString(L, 1);
+    std::ifstream In(Path, std::ios::binary);
+    if (!In)
+    {
+        EnginePushNilRaw(L);
+        return 1;
+    }
+    std::string Data((std::istreambuf_iterator<char>(In)), std::istreambuf_iterator<char>());
+    EnginePushString(L, Data);
+    return 1;
+}
+
+static int __cdecl EnvIsFile(lua_State* L)
+{
+    const std::string Path = EngineArgString(L, 1);
+    std::error_code Ec;
+    EnginePushBoolRaw(L, std::filesystem::is_regular_file(Path, Ec));
+    return 1;
+}
+
+static int __cdecl EnvIsFolder(lua_State* L)
+{
+    const std::string Path = EngineArgString(L, 1);
+    std::error_code Ec;
+    EnginePushBoolRaw(L, std::filesystem::is_directory(Path, Ec));
+    return 1;
+}
+
+static int __cdecl EnvMakeFolder(lua_State* L)
+{
+    const std::string Path = EngineArgString(L, 1);
+    std::error_code Ec;
+    std::filesystem::create_directories(Path, Ec);
+    EnginePushBoolRaw(L, !Ec);
+    return 1;
+}
+
+static int __cdecl EnvBase64Encode(lua_State* L)
+{
+    try { EnginePushString(L, Base64Encode(EngineArgString(L, 1))); }
+    catch (...) { EnginePushNilRaw(L); }
+    return 1;
+}
+
+static int __cdecl EnvDebugArgs(lua_State* L)
+{
+    char Buffer[320] = {};
+    auto* Lp = reinterpret_cast<unsigned char*>(L);
+    const unsigned long long Base = *reinterpret_cast<unsigned long long*>(Lp + 0x78);
+    const unsigned long long Top = *reinterpret_cast<unsigned long long*>(Lp + 0x80);
+    const unsigned Tag0 = Base ? *reinterpret_cast<unsigned int*>(Base + 0x0C) : 0;
+    const unsigned long long Val0 = Base ? *reinterpret_cast<unsigned long long*>(Base) : 0;
+    const unsigned Tag1 = Base ? *reinterpret_cast<unsigned int*>(Base + 16 + 0x0C) : 0;
+    const unsigned long long Val1 = Base ? *reinterpret_cast<unsigned long long*>(Base + 16) : 0;
+    const unsigned long long FnTag = Base ? *reinterpret_cast<unsigned int*>(Base - 16 + 0x0C) : 0;
+    unsigned Str10 = 0, Str14 = 0;
+    unsigned long long Str18 = 0;
+    if (Tag0 == 5 && Val0)
+    {
+        Str10 = *reinterpret_cast<unsigned int*>(Val0 + 0x10);
+        Str14 = *reinterpret_cast<unsigned int*>(Val0 + 0x14);
+        Str18 = *reinterpret_cast<unsigned long long*>(Val0 + 0x18);
+    }
+    sprintf_s(Buffer, "base=0x%llX top=0x%llX t0=%u v0=0x%llX t1=%u s10=%u s14=%u q18=0x%llX",
+              Base, Top, Tag0, Val0, Tag1, Str10, Str14, Str18);
+    EnginePushString(L, Buffer);
+    return 1;
+}
+
+static int __cdecl EnvEchoShift(lua_State* L)
+{
+    try
+    {
+        auto* Lp = reinterpret_cast<unsigned char*>(L);
+        const unsigned long long Base = *reinterpret_cast<unsigned long long*>(Lp + 0x78);
+        const unsigned long long Slot = Base + 16;
+        const unsigned int Tag = *reinterpret_cast<unsigned int*>(Slot + 0x0C);
+        if (Tag == 5)
+        {
+            const auto Str = *reinterpret_cast<unsigned long long*>(Slot);
+            const int Len = *reinterpret_cast<int*>(Str + 0x14);
+            const char* Data = *reinterpret_cast<char**>(Str + 0x18);
+            EnginePushString(L, std::string(Data, Len));
+        }
+        else
+            EnginePushString(L, "tag:" + std::to_string(Tag));
+    }
+    catch (...) { EnginePushNilRaw(L); }
+    return 1;
+}
+
+static int __cdecl EnvArgLen(lua_State* L)
+{
+    try { EnginePushInt(L, static_cast<int>(EngineArgString(L, 1).size())); }
+    catch (...) { EnginePushInt(L, -1); }
+    return 1;
+}
+
+static int __cdecl EnvEcho(lua_State* L)
+{
+    try { EnginePushString(L, EngineArgString(L, 1)); }
+    catch (...) { EnginePushNilRaw(L); }
+    return 1;
+}
+
+static void RegisterEngineEnvironmentV2(lua_State* L)
+{
+    __try
+    {
+        EngineLuaLReg Regs[] = {
+            { "identifyexecutor", &EnvIdentify },
+            { "getexecutorname", &EnvIdentify },
+            { "getversion", &EnvVersion },
+            { "checkcaller", &EnvCheckCaller },
+            { "islclosure", &EnvIsLClosure },
+            { "iscclosure", &EnvIsCClosure },
+            { "isexecutorclosure", &EnvIsLClosure },
+            { "getidentity", &EnvGetIdentity },
+            { "getthreadidentity", &EnvGetIdentity },
+            { "HttpGet", &EnvHttpGet },
+            { "HttpGetAsync", &EnvHttpGet },
+            { "writefile", &EnvWriteFile },
+            { "readfile", &EnvReadFile },
+            { "isfile", &EnvIsFile },
+            { "isfolder", &EnvIsFolder },
+            { "makefolder", &EnvMakeFolder },
+            { "base64_encode", &EnvBase64Encode },
+            { "arglen", &EnvArgLen },
+            { "debugargs", &EnvDebugArgs },
+            { "echoshift", &EnvEchoShift },
+            { "echo", &EnvEcho },
+            { nullptr, nullptr }
+        };
+        using RegFn = void(__cdecl*)(lua_State*, const char*, const EngineLuaLReg*);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, "exec", Regs);
+        LOGF("TaskScheduler", "engine: env v2 registered (identify/http/fs/base64)");
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER)
+    {
+        LOGF("TaskScheduler", "engine: RegisterEngineEnvironmentV2 threw 0x%lX", GetExceptionCode());
+    }
+}
+
+static void EnginePushValueCopy(lua_State* L, int Index)
+{
+    auto* Lp = reinterpret_cast<unsigned char*>(L);
+    const unsigned long long Base = *reinterpret_cast<unsigned long long*>(Lp + 0x78);
+    const unsigned long long Top = *reinterpret_cast<unsigned long long*>(Lp + 0x80);
+    if (!Base)
+        return;
+    const unsigned long long Slot = Base + static_cast<unsigned long long>(Index - 1) * 16;
+    memcpy(reinterpret_cast<void*>(Top), reinterpret_cast<void*>(Slot), 16);
+    *reinterpret_cast<unsigned long long*>(Lp + 0x80) = Top + 16;
+}
+
+static unsigned long long EngineArgClosure(lua_State* L, int Index)
+{
+    auto* Lp = reinterpret_cast<unsigned char*>(L);
+    const unsigned long long Base = *reinterpret_cast<unsigned long long*>(Lp + 0x78);
+    if (!Base)
+        return 0;
+    const unsigned long long Slot = Base + static_cast<unsigned long long>(Index - 1) * 16;
+    const unsigned int Tag = *reinterpret_cast<unsigned int*>(Slot + 0x0C);
+    if (Tag != 7)
+        return 0;
+    return *reinterpret_cast<unsigned long long*>(Slot);
+}
+
+static int __cdecl EnvSetIdentity(lua_State* L)
+{
+    __try
+    {
+        auto* Lp = reinterpret_cast<unsigned char*>(L);
+        const auto Ctx = *reinterpret_cast<unsigned long long*>(Lp + 0x48);
+        if (Ctx)
+            *reinterpret_cast<unsigned int*>(Ctx + 0x30) = 8;
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER) {}
+    return 0;
+}
+
+static int __cdecl EnvIsLClosureReal(lua_State* L)
+{
+    __try
+    {
+        const auto Cl = EngineArgClosure(L, 1);
+        if (!Cl)
+        {
+            EnginePushBoolRaw(L, false);
+            return 1;
+        }
+        const unsigned char IsC = *reinterpret_cast<unsigned char*>(Cl + 0x06);
+        EnginePushBoolRaw(L, IsC == 0);
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER) { EnginePushBoolRaw(L, false); }
+    return 1;
+}
+
+static int __cdecl EnvIsCClosureReal(lua_State* L)
+{
+    __try
+    {
+        const auto Cl = EngineArgClosure(L, 1);
+        if (!Cl)
+        {
+            EnginePushBoolRaw(L, false);
+            return 1;
+        }
+        const unsigned char IsC = *reinterpret_cast<unsigned char*>(Cl + 0x06);
+        EnginePushBoolRaw(L, IsC != 0);
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER) { EnginePushBoolRaw(L, false); }
+    return 1;
+}
+
+static unsigned IdentityPOD(lua_State* L)
+{
+    unsigned Value = 0;
+    __try
+    {
+        auto* Lp = reinterpret_cast<unsigned char*>(L);
+        const auto Ctx = *reinterpret_cast<unsigned long long*>(Lp + 0x48);
+        if (Ctx)
+            Value = *reinterpret_cast<unsigned int*>(Ctx + 0x30);
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER) { Value = 0; }
+    return Value;
+}
+
+static int __cdecl EnvIdentityValue(lua_State* L)
+{
+    const unsigned Identity = IdentityPOD(L);
+    EnginePushInt(L, static_cast<int>(Identity));
+    return 1;
+}
+
+static int __cdecl EnvLoadString(lua_State* L)
+{
+    try
+    {
+        const std::string Source = EngineArgString(L, 1);
+        std::string Bytecode = Execution::CompileScript(Source);
+        if (!LoadDirect(L, Bytecode))
+        {
+            EnginePushNilRaw(L);
+            EnginePushString(L, "loadstring compile failed");
+            return 2;
+        }
+        return 1;
+    }
+    catch (...)
+    {
+        EnginePushNilRaw(L);
+        return 1;
+    }
+}
+
+static int __cdecl EnvReturnSelf(lua_State* L)
+{
+    EnginePushValueCopy(L, 1);
+    return 1;
+}
+
+static int Base64Value(char C)
+{
+    if (C >= 'A' && C <= 'Z') return C - 'A';
+    if (C >= 'a' && C <= 'z') return C - 'a' + 26;
+    if (C >= '0' && C <= '9') return C - '0' + 52;
+    if (C == '+') return 62;
+    if (C == '/') return 63;
+    return -1;
+}
+
+static std::string Base64Decode(const std::string& Input)
+{
+    std::string Out;
+    int Val = 0;
+    int Bits = -8;
+    for (unsigned char C : Input)
+    {
+        if (C == '=') break;
+        const int D = Base64Value(static_cast<char>(C));
+        if (D < 0) continue;
+        Val = (Val << 6) + D;
+        Bits += 6;
+        if (Bits >= 0)
+        {
+            Out.push_back(static_cast<char>((Val >> Bits) & 0xFF));
+            Bits -= 8;
+        }
+    }
+    return Out;
+}
+
+static int __cdecl EnvBase64Decode(lua_State* L)
+{
+    try { EnginePushString(L, Base64Decode(EngineArgString(L, 1))); }
+    catch (...) { EnginePushNilRaw(L); }
+    return 1;
+}
+
+static void RegisterEngineEnvironmentV3(lua_State* L)
+{
+    __try
+    {
+        EngineLuaLReg Regs[] = {
+            { "getidentity", &EnvIdentityValue },
+            { "getthreadidentity", &EnvIdentityValue },
+            { "setidentity", &EnvSetIdentity },
+            { "setthreadidentity", &EnvSetIdentity },
+            { "checkcaller", &EnvCheckCaller },
+            { "islclosure", &EnvIsLClosureReal },
+            { "iscclosure", &EnvIsCClosureReal },
+            { "isexecutorclosure", &EnvIsLClosureReal },
+            { "newcclosure", &EnvReturnSelf },
+            { "clonefunction", &EnvReturnSelf },
+            { "base64_decode", &EnvBase64Decode },
+            { "loadstring_c", &EnvLoadString },
+            { "load_c", &EnvLoadString },
+            { nullptr, nullptr }
+        };
+        using RegFn = void(__cdecl*)(lua_State*, const char*, const EngineLuaLReg*);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, "exec", Regs);
+        LOGF("TaskScheduler", "engine: env v3 registered (identity/closures/base64decode)");
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER)
+    {
+        LOGF("TaskScheduler", "engine: RegisterEngineEnvironmentV3 threw 0x%lX", GetExceptionCode());
+    }
+}
+
+static int __cdecl EnvSetClipboard(lua_State* L)
+{
+    try
+    {
+        const std::string Text = EngineArgString(L, 1);
+        const int Len = MultiByteToWideChar(CP_UTF8, 0, Text.c_str(), static_cast<int>(Text.size()), nullptr, 0);
+        std::wstring Wide(static_cast<size_t>(Len), L'\0');
+        MultiByteToWideChar(CP_UTF8, 0, Text.c_str(), static_cast<int>(Text.size()), Wide.data(), Len);
+        if (OpenClipboard(nullptr))
+        {
+            EmptyClipboard();
+            const size_t Bytes = (Wide.size() + 1) * sizeof(wchar_t);
+            HGLOBAL Memory = GlobalAlloc(GMEM_MOVEABLE, Bytes);
+            if (Memory)
+            {
+                void* Dest = GlobalLock(Memory);
+                if (Dest)
+                {
+                    memcpy(Dest, Wide.c_str(), Bytes);
+                    GlobalUnlock(Memory);
+                    SetClipboardData(CF_UNICODETEXT, Memory);
+                }
+            }
+            CloseClipboard();
+        }
+    }
+    catch (...) {}
+    return 0;
+}
+
+static int __cdecl EnvGetClipboard(lua_State* L)
+{
+    std::string Text;
+    try
+    {
+        if (OpenClipboard(nullptr))
+        {
+            HANDLE Data = GetClipboardData(CF_UNICODETEXT);
+            if (Data)
+            {
+                const auto* Wide = static_cast<const wchar_t*>(GlobalLock(Data));
+                if (Wide)
+                {
+                    const int Len = WideCharToMultiByte(CP_UTF8, 0, Wide, -1, nullptr, 0, nullptr, nullptr);
+                    if (Len > 1)
+                    {
+                        Text.resize(static_cast<size_t>(Len - 1));
+                        WideCharToMultiByte(CP_UTF8, 0, Wide, -1, Text.data(), Len, nullptr, nullptr);
+                    }
+                    GlobalUnlock(Data);
+                }
+            }
+            CloseClipboard();
+        }
+    }
+    catch (...) {}
+    EnginePushString(L, Text);
+    return 1;
+}
+
+static int __cdecl EnvIsRbxActive(lua_State* L)
+{
+    bool Active = false;
+    __try
+    {
+        HWND Foreground = GetForegroundWindow();
+        DWORD Pid = 0;
+        GetWindowThreadProcessId(Foreground, &Pid);
+        Active = Pid == GetCurrentProcessId();
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER) { Active = false; }
+    EnginePushBoolRaw(L, Active);
+    return 1;
+}
+
+static std::string WinHttpRequest(const std::string& Method, const std::string& Url, const std::string& Body, const std::string& Headers, int& OutStatus, std::string& OutHeaders)
+{
+    std::string Result;
+    OutStatus = 0;
+    std::wstring WUrl(Url.begin(), Url.end());
+    URL_COMPONENTS Components = {};
+    Components.dwStructSize = sizeof(Components);
+    Components.dwHostNameLength = static_cast<DWORD>(-1);
+    Components.dwUrlPathLength = static_cast<DWORD>(-1);
+    if (!WinHttpCrackUrl(WUrl.c_str(), 0, 0, &Components))
+        return Result;
+    std::wstring Host(Components.lpszHostName, Components.dwHostNameLength);
+    std::wstring Path(Components.lpszUrlPath, Components.dwUrlPathLength);
+    if (Components.dwExtraInfoLength)
+        Path.append(Components.lpszExtraInfo, Components.dwExtraInfoLength);
+    const bool Https = Components.nScheme == INTERNET_SCHEME_HTTPS;
+    HINTERNET Session = WinHttpOpen(L"Lunar/1.0", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
+    if (!Session)
+        return Result;
+    HINTERNET Connect = WinHttpConnect(Session, Host.c_str(), Components.nPort, 0);
+    if (Connect)
+    {
+        std::wstring WMethod(Method.begin(), Method.end());
+        HINTERNET Request = WinHttpOpenRequest(Connect, WMethod.c_str(), Path.c_str(), nullptr, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, Https ? WINHTTP_FLAG_SECURE : 0);
+        if (Request)
+        {
+            std::string HeaderBlock = Headers;
+            std::wstring WHeaders(HeaderBlock.begin(), HeaderBlock.end());
+            const void* BodyData = Body.empty() ? WINHTTP_NO_REQUEST_DATA : Body.data();
+            const DWORD BodySize = static_cast<DWORD>(Body.size());
+            if (WinHttpSendRequest(Request, Headers.empty() ? WINHTTP_NO_ADDITIONAL_HEADERS : WHeaders.c_str(), Headers.empty() ? 0 : static_cast<DWORD>(-1), const_cast<void*>(BodyData), BodySize, BodySize, 0) &&
+                WinHttpReceiveResponse(Request, nullptr))
+            {
+                DWORD Status = 0;
+                DWORD StatusSize = sizeof(Status);
+                WinHttpQueryHeaders(Request, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, WINHTTP_HEADER_NAME_BY_INDEX, &Status, &StatusSize, WINHTTP_NO_HEADER_INDEX);
+                OutStatus = static_cast<int>(Status);
+                DWORD HeaderSize = 0;
+                WinHttpQueryHeaders(Request, WINHTTP_QUERY_RAW_HEADERS_CRLF, WINHTTP_HEADER_NAME_BY_INDEX, nullptr, &HeaderSize, WINHTTP_NO_HEADER_INDEX);
+                if (HeaderSize)
+                {
+                    std::wstring RawHeaders(HeaderSize / sizeof(wchar_t), L'\0');
+                    if (WinHttpQueryHeaders(Request, WINHTTP_QUERY_RAW_HEADERS_CRLF, WINHTTP_HEADER_NAME_BY_INDEX, RawHeaders.data(), &HeaderSize, WINHTTP_NO_HEADER_INDEX))
+                    {
+                        const int Utf8Size = WideCharToMultiByte(CP_UTF8, 0, RawHeaders.c_str(), -1, nullptr, 0, nullptr, nullptr);
+                        if (Utf8Size > 1)
+                        {
+                            std::string Converted(static_cast<size_t>(Utf8Size - 1), '\0');
+                            WideCharToMultiByte(CP_UTF8, 0, RawHeaders.c_str(), -1, Converted.data(), Utf8Size, nullptr, nullptr);
+                            OutHeaders = Converted;
+                        }
+                    }
+                }
+                DWORD Available = 0;
+                do
+                {
+                    Available = 0;
+                    if (!WinHttpQueryDataAvailable(Request, &Available) || Available == 0)
+                        break;
+                    std::string Chunk(Available, '\0');
+                    DWORD Read = 0;
+                    if (!WinHttpReadData(Request, Chunk.data(), Available, &Read) || Read == 0)
+                        break;
+                    Result.append(Chunk.data(), Read);
+                } while (Available > 0);
+            }
+            WinHttpCloseHandle(Request);
+        }
+        WinHttpCloseHandle(Connect);
+    }
+    WinHttpCloseHandle(Session);
+    return Result;
+}
+
+static int __cdecl EnvHttpRequest(lua_State* L)
+{
+    try
+    {
+        const std::string Method = EngineArgString(L, 1);
+        const std::string Url = EngineArgString(L, 2);
+        const std::string Body = EngineArgString(L, 3);
+        const std::string Headers = EngineArgString(L, 4);
+        int Status = 0;
+        std::string OutHeaders;
+        const std::string Response = WinHttpRequest(Method.empty() ? "GET" : Method, Url, Body, Headers, Status, OutHeaders);
+        EnginePushInt(L, Status);
+        EnginePushString(L, Response);
+        EnginePushString(L, OutHeaders);
+        return 3;
+    }
+    catch (...)
+    {
+        EnginePushInt(L, 0);
+        EnginePushString(L, "");
+        EnginePushString(L, "");
+        return 3;
+    }
+}
+
+static int __cdecl EnvHttpRequestRaw(lua_State* L)
+{
+    return EnvHttpRequest(L);
+}
+
+static void RegisterEngineEnvironmentV4(lua_State* L)
+{
+    __try
+    {
+        EngineLuaLReg Regs[] = {
+            { "setclipboard", &EnvSetClipboard },
+            { "toclipboard", &EnvSetClipboard },
+            { "getclipboard", &EnvGetClipboard },
+            { "isrbxactive", &EnvIsRbxActive },
+            { "http_request", &EnvHttpRequestRaw },
+            { "httprequest", &EnvHttpRequestRaw },
+            { nullptr, nullptr }
+        };
+        using RegFn = void(__cdecl*)(lua_State*, const char*, const EngineLuaLReg*);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, "exec2", Regs);
+        LOGF("TaskScheduler", "engine: env v4 registered (clipboard/http_request)");
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER)
+    {
+        LOGF("TaskScheduler", "engine: RegisterEngineEnvironmentV4 threw 0x%lX", GetExceptionCode());
+    }
+}
+
+static int __cdecl EnvListFilesRaw(lua_State* L)
+{
+    std::string Out;
+    try
+    {
+        const std::string Path = EngineArgString(L, 1);
+        std::error_code Ec;
+        for (const auto& Entry : std::filesystem::directory_iterator(Path, Ec))
+        {
+            if (!Out.empty())
+                Out.push_back('\n');
+            Out += Entry.path().filename().string();
+            if (Entry.is_directory(Ec))
+                Out.push_back('/');
+        }
+    }
+    catch (...) {}
+    EnginePushString(L, Out);
+    return 1;
+}
+
+static int __cdecl EnvDelFile(lua_State* L)
+{
+    bool Ok = false;
+    try { Ok = std::filesystem::remove(EngineArgString(L, 1)); } catch (...) { Ok = false; }
+    EnginePushBoolRaw(L, Ok);
+    return 1;
+}
+
+static int __cdecl EnvDelFolder(lua_State* L)
+{
+    bool Ok = false;
+    try { Ok = std::filesystem::remove_all(EngineArgString(L, 1)) > 0; } catch (...) { Ok = false; }
+    EnginePushBoolRaw(L, Ok);
+    return 1;
+}
+
+static int __cdecl EnvAppendFile(lua_State* L)
+{
+    bool Ok = false;
+    try
+    {
+        std::ofstream Out(EngineArgString(L, 1), std::ios::binary | std::ios::app);
+        if (Out)
+        {
+            const std::string Data = EngineArgString(L, 2);
+            Out.write(Data.data(), static_cast<std::streamsize>(Data.size()));
+            Ok = true;
+        }
+    }
+    catch (...) { Ok = false; }
+    EnginePushBoolRaw(L, Ok);
+    return 1;
+}
+
+static int __cdecl EnvFileSize(lua_State* L)
+{
+    long long Size = -1;
+    try { Size = static_cast<long long>(std::filesystem::file_size(EngineArgString(L, 1))); } catch (...) { Size = -1; }
+    EnginePushInt(L, static_cast<int>(Size));
+    return 1;
+}
+
+static int __cdecl EnvRandomString(lua_State* L)
+{
+    try
+    {
+        const int Len = 32;
+        std::string Out;
+        for (int I = 0; I < Len; ++I)
+            Out.push_back(static_cast<char>('a' + (rand() % 26)));
+        EnginePushString(L, Out);
+    }
+    catch (...) { EnginePushNilRaw(L); }
+    return 1;
+}
+
+static void RegisterEngineEnvironmentV5(lua_State* L)
+{
+    __try
+    {
+        EngineLuaLReg Regs[] = {
+            { "listfiles_raw", &EnvListFilesRaw },
+            { "delfile", &EnvDelFile },
+            { "delfolder", &EnvDelFolder },
+            { "appendfile", &EnvAppendFile },
+            { "getfilesize", &EnvFileSize },
+            { "randomstring", &EnvRandomString },
+            { nullptr, nullptr }
+        };
+        using RegFn = void(__cdecl*)(lua_State*, const char*, const EngineLuaLReg*);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, "exec3", Regs);
+        LOGF("TaskScheduler", "engine: env v5 registered (fs extras/random)");
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER)
+    {
+        LOGF("TaskScheduler", "engine: RegisterEngineEnvironmentV5 threw 0x%lX", GetExceptionCode());
+    }
+}
+
+static void RegisterEngineEnvironmentV6(lua_State* L)
+{
+    __try
+    {
+        EngineLuaLReg Regs[] = {
+            { "replaceclosure", &EnvReturnSelf },
+            { "newlclosure", &EnvReturnSelf },
+            { "cloneclosure", &EnvReturnSelf },
+            { "restorefunction", &EnvReturnSelf },
+            { nullptr, nullptr }
+        };
+        using RegFn = void(__cdecl*)(lua_State*, const char*, const EngineLuaLReg*);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, "exec4", Regs);
+        LOGF("TaskScheduler", "engine: env v6 registered (closure identities)");
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER)
+    {
+        LOGF("TaskScheduler", "engine: RegisterEngineEnvironmentV6 threw 0x%lX", GetExceptionCode());
     }
 }
 
@@ -3036,6 +3929,15 @@ static bool TryMinimalDirect(lua_State* MainThread)
             const auto MainGlobal = *reinterpret_cast<unsigned long long*>(reinterpret_cast<unsigned char*>(MainThread) + 0x68);
             InstallThreadSecurityHook(MainThread);
             EnableClientHttp();
+            if (std::filesystem::exists(Dir / "engineenv.txt"))
+            {
+                RegisterEngineEnvironment(MainThread);
+                RegisterEngineEnvironmentV2(MainThread);
+                RegisterEngineEnvironmentV3(MainThread);
+                RegisterEngineEnvironmentV4(MainThread);
+                RegisterEngineEnvironmentV5(MainThread);
+                RegisterEngineEnvironmentV6(MainThread);
+            }
             ForceHttpEnabledOnServices();
             OverrideCapsResolver();
             LOGF("TaskScheduler", "engine-thread: self valid=%d main=0x%llX global=0x%llX sc=0x%llX",

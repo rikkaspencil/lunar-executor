@@ -818,7 +818,8 @@ first `EUNC|` in the line and parse from there, so both channels work.
 
 Expect the run to be scored from `Logs.log`, not from the console port. The console listener on
 1213 only receives frames that the module's own `print` hook enqueues, and that hook is installed
-on the isolated VM's state, not on the engine thread. `Logs.log` also has no 400 KiB frame cap.
+on the isolated VM's state, not on the engine thread. Keep `executor-workbench console` for
+module-env work; it will stay silent for an engine-VM run.
 
 ```powershell
 $lines = Get-Content -LiteralPath $log -Encoding utf8

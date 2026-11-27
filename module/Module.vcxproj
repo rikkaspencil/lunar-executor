@@ -161,6 +161,7 @@
     <ClCompile Include="Renderer\graphics.cpp" />
     <ClCompile Include="Renderer\ui\ui.cpp" />
     <ClCompile Include="Renderer\ui\ui_settings.cpp" />
+    <ClCompile Include="Renderer\ui\madium_shell.cpp" />
     <ClCompile Include="Utilitys\Communication\Communication.cpp" />
     <ClCompile Include="RBX\environment\env.cpp" />
     <ClCompile Include="RBX\environment\hooks\hooks.cpp" />
@@ -291,6 +292,7 @@
     <ClInclude Include="Renderer\graphics.h" />
     <ClInclude Include="Renderer\ui\ui.h" />
     <ClInclude Include="Renderer\ui\ui_settings.h" />
+    <ClInclude Include="Renderer\ui\madium_shell.hpp" />
     <ClInclude Include="Utilitys\Utils.hpp" />
     <ClInclude Include="Utilitys\TPHandler.hpp" />
     <ClInclude Include="Utilitys\Globals.hpp" />
