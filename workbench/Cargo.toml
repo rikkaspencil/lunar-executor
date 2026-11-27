@@ -1,0 +1,17 @@
+[package]
+name = "executor-workbench"
+version = "0.1.0"
+edition = "2021"
+description = "Zero-dependency TCP workbench, CLI and stdio MCP server for the executor rebuild"
+license = "UNLICENSED"
+publish = false
+
+[lib]
+name = "workbench"
+path = "src/lib.rs"
+
+[[bin]]
+name = "executor-workbench"
+path = "src/main.rs"
+
+[dependencies]

@@ -1,0 +1,6 @@
+local w = __iso_fs.write('a/probe.txt', 'hello', false)
+print('write ret', tostring(w))
+local r = __iso_fs.read('a/probe.txt')
+print('read ret', tostring(r))
+print('isfile', tostring(__iso_fs.isfile('a/probe.txt')))
+print('list', #__iso_fs.list('a'))

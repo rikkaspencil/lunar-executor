@@ -1,0 +1,40 @@
+# MCP registration fragment for the executor-workbench stdio server.
+#
+# Copy-paste target: the top-level YAML array in
+#   %USERPROFILE%\.dsh\profiles\desktop\cordis.patch.yml
+#
+# Two ways to apply it:
+#   1. Append this whole file (it is one array element) at the end of the array.
+#   2. Copy only the inner "id: mcp-executor-workbench" list item into an existing
+#      "- insert:" block.
+# Do not apply it twice: two registrations race for 127.0.0.1:1213 and one of them
+# ends up with console.listener_bound false.
+#
+# After editing the patch layer, restart DSH (Node-side MCP server, a page refresh
+# is not enough). Tools then appear as mcp__executor-workbench__execute_luau,
+# mcp__executor-workbench__console_tail and mcp__executor-workbench__runtime_status.
+# If a hyphenated serverName does not yield that prefix, change serverName to
+# executor_workbench (underscore) and expect mcp__executor_workbench__*.
+
+- insert:
+    - id: mcp-executor-workbench
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: executor-workbench
+        transport: stdio
+        # Absolute path to the release binary. Rebuild/relocate means editing this.
+        command: '<home>\Documents\<harness>\<workspace>\executor-rebuild\workbench\target\release\executor-workbench.exe'
+        args:
+          - 'mcp'
+          - '--exec-port'
+          - '1212'
+          - '--console-port'
+          - '1213'
+        # The workbench needs no environment variables and no working directory:
+        # the binary reads no relative paths and owns its own loopback sockets.
+        # Optional tuning, left at defaults:
+        #   toolCallTimeoutMs: 30000   # three calls are local socket ops
+        #   cwd: '<home>\Documents\<harness>\<workspace>\executor-rebuild\workbench'
+        # Use --no-console-listener instead of --console-port when a separate
+        # console consumer (executor-workbench console) already owns 1213.
+        failOnStartupError: false

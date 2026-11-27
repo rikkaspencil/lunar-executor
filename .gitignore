@@ -1,0 +1,14 @@
+build*/
+target/
+*.dll
+*.exe
+*.pdb
+*.map
+*.obj
+*.log
+*.png
+out/
+Dependencies/
+Luau/
+sandbox/
+workspace/
