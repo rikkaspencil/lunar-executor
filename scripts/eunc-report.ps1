@@ -1,5 +1,5 @@
 param(
-    [string]$LogPath = "<repo>\module\build111\Logs.log",
+    [string]$LogPath = "<home>\\Documents\\<harness>\\<workspace>\\executor-rebuild\module\build111\Logs.log",
     [switch]$Json,
     [string]$OutFile
 )

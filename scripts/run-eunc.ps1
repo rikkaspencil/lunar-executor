@@ -1,11 +1,11 @@
 param(
-    [string]$ModuleDir = "<repo>\module\build111",
+    [string]$ModuleDir = "<home>\\Documents\\<harness>\\<workspace>\\executor-rebuild\module\build111",
     [int]$TimeoutSeconds = 180,
     [switch]$NoLaunch,
     [switch]$KeepOpen
 )
 $ErrorActionPreference = "Stop"
-$Repo = "<repo>"
+$Repo = "<home>\\Documents\\<harness>\\<workspace>\\executor-rebuild"
 
 Add-Type -TypeDefinition @"
 using System;

@@ -9,7 +9,7 @@ param(
     [int]$Tail = 14
 )
 $ErrorActionPreference = "Stop"
-$Repo = "<repo>"
+$Repo = "<home>\\Documents\\<harness>\\<workspace>\\executor-rebuild"
 $ModuleDir = Join-Path $Repo $Build
 $Workbench = Join-Path $Repo "workbench\target\release\executor-workbench.exe"
 $InjectorType = @"

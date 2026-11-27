@@ -523,7 +523,7 @@ static volatile int g_step_count = 0;
 
 static void StepLogLine(const char* Text)
 {
-    HANDLE F = CreateFileA("<repo>\\out\\step-trace.log",
+    HANDLE F = CreateFileA("<home>\\Documents\\<harness>\\<workspace>\\executor-rebuild\\out\\step-trace.log",
                            FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_ALWAYS,
                            FILE_ATTRIBUTE_NORMAL, nullptr);
     if (F == INVALID_HANDLE_VALUE)
@@ -564,7 +564,7 @@ static void StartSingleStep()
 
 static void VehLogToFile(PEXCEPTION_POINTERS Info)
 {
-    HANDLE F = CreateFileA("<repo>\\out\\veh-crash.log",
+    HANDLE F = CreateFileA("<home>\\Documents\\<harness>\\<workspace>\\executor-rebuild\\out\\veh-crash.log",
                            FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_ALWAYS,
                            FILE_ATTRIBUTE_NORMAL, nullptr);
     if (F == INVALID_HANDLE_VALUE)
