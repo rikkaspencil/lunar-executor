@@ -1,0 +1,17 @@
+debug.getproto attempt (2026-11-28)
+
+Implementation attempt: a bridge getproto/getprotocount pair reading the closure's Proto
+(+0x18), child array (+0x50) and child count (+0xBC), then patching a caller-supplied
+zero-upvalue Lua closure with the child Proto and parent env so it becomes callable.
+
+Probe results:
+  G1 true 0                     <- getprotocount returns 0 for a function that defines one child
+  G2 false getproto: no child proto at that index
+  G3 true 0
+
+So the child count field is not where docs/PROTO-LAYOUT.md says for the protos produced by
+this build (or the array pointer is not readable there). The closure Proto pointer itself
+is fine: hookfunction's clone path uses it successfully.
+
+Reverted. debug.getproto needs the child-count/children layout re-verified against the
+current binary before another attempt.
