@@ -4614,6 +4614,63 @@ static void RegisterEngineEnvironmentV15(lua_State* L)
     __except (EXCEPTION_EXECUTE_HANDLER) {}
 }
 
+static int __cdecl EnvGetThreadIdentity(lua_State* L)
+{
+    unsigned int Identity = 0;
+    __try
+    {
+        auto* Lp = reinterpret_cast<unsigned char*>(L);
+        const auto Ctx = *reinterpret_cast<unsigned long long*>(Lp + 0x48);
+        if (Ctx)
+            Identity = *reinterpret_cast<unsigned int*>(Ctx + 0x30);
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER) {}
+    EnginePushInt(L, static_cast<int>(Identity));
+    return 1;
+}
+
+static int __cdecl EnvSetThreadIdentity(lua_State* L)
+{
+    const int Level = EngineArgInteger(L, 1, 2);
+    __try
+    {
+        auto* Lp = reinterpret_cast<unsigned char*>(L);
+        const auto Ctx = *reinterpret_cast<unsigned long long*>(Lp + 0x48);
+        if (Ctx)
+        {
+            *reinterpret_cast<unsigned int*>(Ctx + 0x30) = static_cast<unsigned int>(Level);
+            *reinterpret_cast<unsigned long long*>(Ctx + 0x48) = ~0ull;
+        }
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER) {}
+    return 0;
+}
+
+static int __cdecl EnvGetIdentityNative(lua_State* L)
+{
+    return EnvGetThreadIdentity(L);
+}
+
+static void RegisterEngineEnvironmentV17(lua_State* L)
+{
+    __try
+    {
+        EngineLuaLReg Regs[] = {
+            { "getthreadidentity_native", &EnvGetThreadIdentity },
+            { "getidentity_native", &EnvGetIdentityNative },
+            { "setthreadidentity_native", &EnvSetThreadIdentity },
+            { "setidentity_native", &EnvSetThreadIdentity },
+            { nullptr, nullptr }
+        };
+        using RegFn = void(__cdecl*)(lua_State*, const char*, const EngineLuaLReg*);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, "exec14", Regs);
+        EnginePushGlobals(L);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, nullptr, Regs);
+        *reinterpret_cast<unsigned long long*>(reinterpret_cast<unsigned char*>(L) + 0x80) -= 16;
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER) {}
+}
+
 static bool TryMinimalDirect(lua_State* MainThread)
 {
     if (!MainThread)
