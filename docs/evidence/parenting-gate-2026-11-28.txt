@@ -1,0 +1,26 @@
+Instance parenting gate analysis (2026-11-28)
+
+The engine message 'Unable to parent new Instance during parallel execution' does not come
+from the parallel phase byte. At the create/parent helper (function RVA 0x4204650) the
+check is:
+
+  rbx = *(QWORD*)(arg18 + 0x190)
+  bts rbx, 19            ; require bit 0x80000
+  rcx = *(QWORD*)(arg8 + 0x28)
+  if ((rbx & rcx) != rbx) throw 'Unable to parent new Instance'
+
+So it is a capability mask test on the caller's security context. The deferred task
+callback that runs user scripts has an engine-owned thread whose capability word does not
+include the required bits.
+
+Experiments, all reverted:
+1. NOP the conditional jump at RVA 0x4204F86: client died at startup before any script ran.
+   The fall-through path depends on state the refusal block normally sets up, or the site is
+   shared with normal instance creation. Unsafe.
+2. Force inline execution (skip task.defer) through an optional directexec.txt flag:
+   Infinite Yield ran and immediately yielded (module log run status=-2), so inline
+   execution cannot host scripts that wait. The flag was removed.
+
+Next: grant the required capability bits on the thread the task scheduler runs the deferred
+callback on (hook the thread security/init path or SetThreadCapabilities for scheduler
+threads), instead of patching the check.
