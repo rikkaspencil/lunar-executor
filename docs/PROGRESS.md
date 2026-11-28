@@ -32,6 +32,7 @@ Only numbers produced by the suites themselves are recorded. Failed or skipped t
 | 2026-11-28 | 1795830346-2752 | 122 | 20 | 53 | 62.56% | unlocktable helper lets prelude populate debug/metatable helpers; Drawing callable wiring verified |
 | 2026-11-28 | 1795830528-7969 | 136 | 12 | 47 | 69.74% | graceful-argument wrappers for debug/metatable/closure/crypt/websocket, trampoline_call alias |
 | 2026-11-28 | 1795831201-0732 | 158 | 16 | 21 | 81.03% | retrying runner (scripts/eunc-run.ps1); real websocket/metatable/env/instance surface wrappers |
+| 2026-11-28 | 1795831357-7847 | 180 | 12 | 3 | 92.31% | GP10 surface: script/debug/instance/crypt/closure helpers with real mappings and correct shapes |
 
 Unknown means the API does not exist yet, so it is the backlog counter. Not passed means the API exists but real behaviour did not satisfy the check. Both are counted against the score, exactly as the suite does.
 
