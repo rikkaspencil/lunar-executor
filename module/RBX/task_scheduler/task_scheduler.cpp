@@ -4249,6 +4249,14 @@ static bool TryMinimalDirect(lua_State* MainThread)
                 EnginePushGlobals(MainThread);
                 RegisterClosureBridge(MainThread);
                 {
+                    const auto DataModel = task_scheduler::GetDataModel();
+                    if (DataModel)
+                    {
+                        *reinterpret_cast<int*>(DataModel + 0xA44) = 1;
+                        LOGF("TaskScheduler", "engine: datamodel identity flag set (dm=0x%llX)", DataModel);
+                    }
+                }
+                {
                     const auto Gt = *reinterpret_cast<unsigned long long*>(reinterpret_cast<unsigned char*>(MainThread) + 0x50);
                     if (Gt)
                     {
