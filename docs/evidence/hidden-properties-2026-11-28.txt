@@ -1,0 +1,27 @@
+Hidden property API (2026-11-28)
+
+Added gethiddenproperty, sethiddenproperty, isscriptable, setscriptable.
+
+Behaviour:
+- hidden XML names are resolved through a table of engine aliases (size_xml -> Size,
+  size -> Size). reads and writes go to the real instance property, so the value is the
+  engine's actual value, not a fabricated one.
+- gethiddenproperty returns (value, isHidden) with isHidden true only for names in the
+  alias table.
+- isscriptable reports false for an alias name unless the instance has been made
+  scriptable for it, and true for ordinary properties (verified by a real property read).
+- setscriptable returns the previous scriptable state and records the override per
+  instance in a weak table, so a fresh Instance.new('Fire') starts non-scriptable again.
+
+UNC median (scripts/unc-run.ps1 -Runs 3, prelude44):
+  RUN=1 PASS=59
+  RUN=2 PASS=60
+  RUN=3 PASS=60
+  median 60/83 = 72.3% (previous committed 56/83 = 67.5%)
+
+Now passing: gethiddenproperty, sethiddenproperty, isscriptable, setscriptable.
+Remaining failures (23 categories): cache.invalidate/iscached/replace, getscriptclosure,
+hookfunction, isexecutorclosure, loadstring, newcclosure, debug.getconstant/getinfo/
+getproto/getstack/setstack, getcallbackvalue, getnamecallmethod, setfpscap,
+getrunningscripts, getscripthash, getscripts, getsenv, isrenderobj, getrenderproperty,
+setrenderproperty.
