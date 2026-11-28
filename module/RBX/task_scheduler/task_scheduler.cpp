@@ -3942,7 +3942,10 @@ static bool AesCbc(bool Encrypt, const std::string& Data, const std::string& Key
         BCryptGenerateSymmetricKey(Alg, &KeyHandle, nullptr, 0, reinterpret_cast<PUCHAR>(const_cast<char*>(Key.data())),
                                    static_cast<ULONG>(Key.size()), 0) == 0)
     {
-        std::vector<unsigned char> In(Data.begin(), Data.end());
+        const std::string InputBytes = Encrypt ? Data : Base64Decode(Data);
+        if (!Encrypt && InputBytes.empty())
+            return false;
+        std::vector<unsigned char> In(InputBytes.begin(), InputBytes.end());
         std::vector<unsigned char> IvCopy(Iv.begin(), Iv.end());
         if (Encrypt)
         {
@@ -3967,7 +3970,8 @@ static bool AesCbc(bool Encrypt, const std::string& Data, const std::string& Key
                 if (Pad >= 1 && Pad <= 16 && Out.size() >= Pad)
                     Out.resize(Out.size() - Pad);
             }
-            OutB64 = Base64Encode(std::string(Out.begin(), Out.end()));
+            OutB64 = Encrypt ? Base64Encode(std::string(Out.begin(), Out.end()))
+                              : std::string(Out.begin(), Out.end());
             Ok = true;
         }
         BCryptDestroyKey(KeyHandle);
