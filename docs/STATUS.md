@@ -23,7 +23,7 @@ Working, with real behaviour: loadstring (own compiler + engine loader), HttpGet
 
 ## Known blockers (all VM-level)
 
-1. Bridge global lookup: bridge::GetGlobal fails, so the Drawing registry, WebSocket bridge and public closure table never appear. Direct node-scan attempts either crashed startup or regressed UNC to 43/83.
+1. Bridge global lookup and write: both bridge::GetGlobal and bridge::SetGlobal fail in this environment. Verified by capturing the drawing API table directly from the Lua stack after luaL_register (bypassing GetGlobal) and observing that the registry still never appears, which means the SetGlobal step fails too. Drawing/WebSocket/closure-table registration therefore cannot complete. Direct node-scan attempts crashed startup or regressed UNC to 43/83.
 2. RemoteEvent outbound send: FireServer from injected threads returns success and never reaches the server, which blocks Myriad's test categories.
 3. Frame reflection (debug.getstack/setstack/getlocal/proto): CallInfo walk exposes base=0 C frames; not resolved.
 
