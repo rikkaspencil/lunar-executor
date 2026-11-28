@@ -1,0 +1,21 @@
+Debug reflection fixes (2026-11-28)
+
+debug.getconstant was wrapped in a graceful() helper that replaced a nil return with an
+empty table, so the legitimate nil constant at index 2 became a table and the assertion
+failed. debug.getconstant / debug.getconstants / debug.setconstant are now thin raw
+wrappers over the GC bridge implementations, preserving nil.
+
+debug.getinfo previously fell back to an empty table. It now builds a real info table:
+source and currentline and name from the engine's debug.info, func as the function
+itself, nups from getupvaluecount, what from iscclosure, numparams from debug.info arity
+when available, is_vararg defaulting to 0.
+
+UNC median (scripts/unc-run.ps1, valid runs only):
+  63, 66, 66, 65, 66 -> median 66/83 = 79.5%
+previous committed median 64/83 = 77.1%.
+
+Now passing: debug.getconstant, debug.getconstants, debug.getinfo.
+Remaining failures (17): cache.invalidate/iscached/replace, getscriptclosure, hookfunction,
+isexecutorclosure, loadstring, newcclosure, debug.getproto, debug.getstack,
+debug.setstack, getcallbackvalue, getnamecallmethod, getsenv, isrenderobj,
+getrenderproperty, setrenderproperty.
