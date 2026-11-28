@@ -3927,6 +3927,10 @@ static bool AesCbc(bool Encrypt, const std::string& Data, const std::string& Key
             return false;
         Iv = RawIv;
     }
+    else if (Iv.size() != 16)
+    {
+        Iv = Sha256Raw(IvB64).substr(0, 16);
+    }
     OutIvB64 = Base64Encode(Iv);
     if (Key.empty() || Iv.size() != 16)
         return false;
