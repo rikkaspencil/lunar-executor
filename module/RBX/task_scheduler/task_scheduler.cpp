@@ -4155,6 +4155,12 @@ static int __cdecl EnvLoadStringReal(lua_State* L)
             }
             *reinterpret_cast<unsigned long long*>(CallerBytes + 0x80) = TopBefore;
         }
+        if (L != static_cast<lua_State*>(Shared::RobloxState))
+        {
+            EnginePushNilRaw(L);
+            EnginePushString(L, "loadstring failed on the current thread");
+            return 2;
+        }
         auto Base = reinterpret_cast<unsigned char*>(GetModuleHandleW(nullptr));
         using CreateThreadFn = void*(__fastcall*)(void*, lua_State*);
         using XMoveFn = void(__cdecl*)(lua_State*, lua_State*, int);
