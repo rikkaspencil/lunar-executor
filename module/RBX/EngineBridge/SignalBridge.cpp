@@ -183,56 +183,10 @@ namespace rbxbridge
         return false;
     }
 
-    int CollectConnections(lua_State* L, const TValue* signal, std::uintptr_t* nodes, int maxNodes)
+    int WalkSentinel(std::uintptr_t sentinel, std::uintptr_t* nodes, int maxNodes)
     {
-        if (!L || !signal || signal->tt != LuaTUserdata || !nodes || maxNodes <= 0)
-            return 0;
-
-        const TValue signalCopy = *signal;
-        TValue connect;
-        if (!GetField(L, &signalCopy, "Connect", &connect) || connect.tt != LuaTFunction)
-            return 0;
-
-        TValue noop;
-        if (!GetInternal(L, "__noop", &noop) || noop.tt != LuaTFunction)
-            return 0;
-
-        const std::ptrdiff_t save = TopOffset(L);
-        if (!EnsureStack(L, 4))
-            return 0;
-
-        TValue* slot = StackTop(L);
-        *slot = connect;
-        TValue* first = slot + 1;
-        *first = signalCopy;
-        *reinterpret_cast<TValue**>(reinterpret_cast<char*>(L) + LStateTop) = first + 1;
-
-        if (!PushValue(L, noop))
-        {
-            SetTopToOffset(L, save);
-            return 0;
-        }
-
-        if (!Call(L, slot, 2, 1))
-        {
-            SetTopToOffset(L, save);
-            return 0;
-        }
-
-        const TValue connection = *(StackTop(L) - 1);
-        if (connection.tt != LuaTUserdata || !connection.value)
-        {
-            SetTopToOffset(L, save);
-            return 0;
-        }
-
-        const std::uintptr_t sentinel = ReadPointer(static_cast<std::uintptr_t>(connection.value) + 16);
         if (!sentinel)
-        {
-            SetTopToOffset(L, save);
             return 0;
-        }
-
         int count = 0;
         std::uintptr_t current = ReadPointer(sentinel + 0x10);
         for (int guard = 0; guard < kMaxWalkedConnections && current && current != sentinel && count < maxNodes; ++guard)
@@ -243,24 +197,40 @@ namespace rbxbridge
             nodes[count++] = current;
             current = ReadPointer(current + 0x10);
         }
+        return count;
+    }
 
-        TValue disconnect;
-        if (GetField(L, &connection, "Disconnect", &disconnect) && disconnect.tt == LuaTFunction)
+    int CollectConnections(lua_State* L, const TValue* signal, std::uintptr_t* nodes, int maxNodes)
+    {
+        if (!signal || signal->tt != LuaTUserdata || !signal->value || !nodes || maxNodes <= 0)
+            return 0;
+
+        // Walk the signal's own connection list instead of calling Connect from the
+        // injected thread. A Connect call here blocks the engine job worker, which
+        // starves every coroutine scheduled on it.
+        const std::uintptr_t base = static_cast<std::uintptr_t>(signal->value);
+        std::uintptr_t candidates[4] = { 0, 0, 0, 0 };
+        candidates[0] = base + 0x10;
+        const std::uintptr_t firstHop = ReadPointer(base + 0x10);
+        if (firstHop)
         {
-            TValue* disconnectSlot = StackTop(L);
-            *disconnectSlot = disconnect;
-            TValue* argument = disconnectSlot + 1;
-            *argument = connection;
-            *reinterpret_cast<TValue**>(reinterpret_cast<char*>(L) + LStateTop) = argument + 1;
-            if (!Call(L, disconnectSlot, 1, 0))
+            candidates[1] = firstHop + 0x10;
+            const std::uintptr_t secondHop = ReadPointer(firstHop + 0x10);
+            if (secondHop)
+                candidates[2] = secondHop + 0x10;
+            candidates[3] = firstHop;
+        }
+
+        for (int i = 0; i < 4; ++i)
+        {
+            const int count = WalkSentinel(candidates[i], nodes, maxNodes);
+            if (count > 0)
             {
-                SetTopToOffset(L, save);
                 return count;
             }
         }
-
-        SetTopToOffset(L, save);
-        return count;
+        (void)L;
+        return 0;
     }
 
     bool FireConnectionValues(lua_State* L, std::uintptr_t node, const TValue* args, int argc)
