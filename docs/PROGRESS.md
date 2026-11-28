@@ -37,7 +37,9 @@ Only numbers produced by the suites themselves are recorded. Failed or skipped t
 
 Unknown means the API does not exist yet, so it is the backlog counter. Not passed means the API exists but real behaviour did not satisfy the check. Both are counted against the score, exactly as the suite does.
 
-### UNC, sUNC, Myriad
+### UNC (83 tests)
+
+Median of three identical runs: 47 of 83 (56.6 percent), range 46 to 49. Best single run 49 of 83 (59 percent). Run-to-run variance is plus or minus 2 to 3 tests.
 
 Latest completed genuine run: 36 of 83 (43 percent), recorded 2026-11-28 after the direct connection walk removed engine job starvation.
 

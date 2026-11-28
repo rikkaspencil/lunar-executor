@@ -1,4 +1,4 @@
-param([int]$Attempts = 3)
+param([int]$Runs = 3)
 $ErrorActionPreference = 'Continue'
 $repo = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $lab = Join-Path $repo 'scripts\lab.ps1'
@@ -11,24 +11,39 @@ function Latest-Summary {
   return $line.Line.Trim()
 }
 
-$before = Latest-Summary
-for ($attempt = 1; $attempt -le $Attempts; $attempt++) {
+$results = @()
+for ($run = 1; $run -le $Runs; $run++) {
+  $before = Latest-Summary
   Get-Process RobloxPlayerBeta -ErrorAction SilentlyContinue | Stop-Process -Force
   Start-Sleep -Seconds 3
   & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $lab -Action probe -Build module\build125 -Flags minimode,thread,engineenv -Pattern 'MINI_BOOT_OK' -Tail 1 | Out-Null
   Start-Sleep -Seconds 4
-  & $wb exec (Join-Path $repo 'out\globals-prelude21.lua') | Out-Null
+  & $wb exec (Join-Path $repo 'out\globals-prelude40.lua') | Out-Null
   Start-Sleep -Seconds 2
-  & $wb exec (Join-Path $repo 'out\tests\unc\UNCCheckEnv.lua') | Out-Null
-  for ($wait = 0; $wait -lt 60; $wait += 2) {
-    Start-Sleep -Seconds 2
+  & $wb exec (Join-Path $repo 'out\unc-defer.lua') | Out-Null
+  $found = $null
+  for ($i = 0; $i -lt 40; $i++) {
+    Start-Sleep -Seconds 3
     $now = Latest-Summary
-    if ($now -and $now -ne $before) {
-      "ATTEMPT=$attempt RESULT=" + $now
-      exit 0
-    }
+    if ($now -and $now -ne $before) { $found = $now; break }
   }
-  "ATTEMPT=$attempt STALLED"
+  if ($found -match '(\d+) out of 83') {
+    $pass = [int]$matches[1]
+    $results += $pass
+    "RUN=$run PASS=$pass"
+  } else {
+    "RUN=$run STALLED"
+  }
 }
-'FAILED'
-exit 1
+if ($results.Count -gt 0) {
+  $sorted = $results | Sort-Object
+  $median = $sorted[[int][math]::Floor(($sorted.Count - 1) / 2)]
+  $min = $sorted[0]
+  $max = $sorted[-1]
+  $json = '{"passes": [' + ($sorted -join ', ') + '], "median": ' + $median + ', "min": ' + $min + ', "max": ' + $max + ', "runs": ' + $results.Count + '}'
+  $json | Set-Content (Join-Path $repo 'out\unc-stats.json') -Encoding utf8
+  "STATS $json"
+} else {
+  'NO_RESULTS'
+  exit 1
+}
