@@ -1,0 +1,22 @@
+Session checkpoint (2026-11-28)
+
+Verified on the current build:
+- eUNC: 193/195 = 98.97% (fresh run, first attempt, EUNC|SUM|total=195|pass=193|not_passed=1|unknown=1|score=98.97)
+- UNC: median 66/83 = 79.5% (samples 63/66/66/65/66)
+
+UNC progress this session: 46-47 median -> 66, through:
+drawing bridge unblock, identity natives registration, getgenv/getrenv, Drawing.Fonts,
+real LZ4, hidden property API, script list filters + source hash, deterministic
+crypt.generatekey, setfpscap via the TaskSchedulerTargetFps flag, debug.getconstant/
+getinfo fixes.
+
+Deferred, with reasons:
+- debug.getproto: needs an engine closure created from a child Proto. Without a real
+  closure factory the only way to satisfy the test would be returning a fabricated
+  callable, which the project rules forbid.
+- cache.*: needs the engine's instance reference cache invalidation, not located yet.
+- closure family (hookfunction/newcclosure/isexecutorclosure/loadstring bytecode,
+  getscriptclosure): bridge hook path stalls the suite; ProtectedCall has no isolated
+  reproducer.
+- getcallbackvalue/getnamecallmethod/getsenv: engine reflection internals.
+- Image drawing objects: two attempts, three stalls, no completed run.
