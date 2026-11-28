@@ -1,0 +1,16 @@
+Instance metatable access wall (2026-11-28)
+
+Probes on the game metatable:
+  M0 true table      <- getrawmetatable(game) returns a table
+  K1 table           <- same result repeated
+  K2/K3 never print  <- the first rawget on that table kills the execution thread; the
+                        module log records the chunk compile but no lua_exception line
+  NC1 true nil       <- hookmetamethod(game, '__namecall', fn) returns nil through the
+                        wrapper, and NF 0 shows the hook never fires
+
+So the Instance metatable handed to scripts is not safely readable even by rawget: touching
+a field aborts the injected thread. That explains both the silent hookmetamethod no-op and
+why getnamecallmethod has no context. Any namecall implementation must work below the Lua
+metatable surface (the engine's own namecall dispatch slot), not through this table.
+
+No code change; stable build unchanged.
