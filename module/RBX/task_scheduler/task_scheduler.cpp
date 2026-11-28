@@ -4225,6 +4225,14 @@ static bool TryMinimalDirect(lua_State* MainThread)
                 RegisterEngineEnvironmentV8(MainThread);
                 EnginePushGlobals(MainThread);
                 RegisterClosureBridge(MainThread);
+                {
+                    const auto Gt = *reinterpret_cast<unsigned long long*>(reinterpret_cast<unsigned char*>(MainThread) + 0x50);
+                    if (Gt)
+                    {
+                        *reinterpret_cast<unsigned char*>(Gt + 0x05) = 0;
+                        LOGF("TaskScheduler", "engine: globals table readonly cleared (gt=0x%llX)", Gt);
+                    }
+                }
                 *reinterpret_cast<unsigned long long*>(reinterpret_cast<unsigned char*>(MainThread) + 0x80) -= 16;
             }
             ForceHttpEnabledOnServices();
