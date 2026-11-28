@@ -597,3 +597,31 @@ do
   print('GP31_OK')
 end
 
+
+
+if type(crypt) == 'table' then
+  local rawEnc = crypt_encrypt_raw
+  local rawDec = crypt_decrypt_raw
+  local rawBytes = crypt_generatebytes_raw
+  if type(rawBytes) == 'function' then
+    crypt.generatebytes = function(n) local ok, out = pcall(rawBytes, tonumber(n) or 32) if ok and type(out) == 'string' then return out end return '' end
+  end
+  crypt.base64encode = crypt.base64encode or base64_encode
+  crypt.base64decode = crypt.base64decode or base64_decode
+  if type(rawEnc) == 'function' then
+    crypt.encrypt = function(data, key, iv, mode)
+      local ok, out, usedIv = pcall(rawEnc, data, key, iv or '')
+      if ok and type(out) == 'string' and #out > 0 then return out, usedIv end
+      return '', iv
+    end
+  end
+  if type(rawDec) == 'function' then
+    crypt.decrypt = function(data, key, iv, mode)
+      local ok, out = pcall(rawDec, data, key, iv or '')
+      if ok and type(out) == 'string' then return out end
+      return ''
+    end
+  end
+  print('GP36 crypt shaped')
+end
+
