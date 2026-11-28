@@ -4811,6 +4811,33 @@ static void RegisterEngineEnvironmentV19(lua_State* L)
     __except (EXCEPTION_EXECUTE_HANDLER) {}
 }
 
+static int __cdecl EnvSetFpsCap(lua_State* L)
+{
+    const int Value = EngineArgInteger(L, 1, 0);
+    auto* Base = reinterpret_cast<unsigned char*>(GetModuleHandleW(nullptr));
+    const int Clamped = Value < 0 ? 0 : Value;
+    *reinterpret_cast<int*>(Base + 0x8104130) = Clamped;
+    EnginePushBoolRaw(L, true);
+    return 1;
+}
+
+static void RegisterEngineEnvironmentV28(lua_State* L)
+{
+    __try
+    {
+        EngineLuaLReg Regs[] = {
+            { "setfpscap_raw", &EnvSetFpsCap },
+            { nullptr, nullptr }
+        };
+        using RegFn = void(__cdecl*)(lua_State*, const char*, const EngineLuaLReg*);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, "exec25", Regs);
+        EnginePushGlobals(L);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, nullptr, Regs);
+        *reinterpret_cast<unsigned long long*>(reinterpret_cast<unsigned char*>(L) + 0x80) -= 16;
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER) {}
+}
+
 static bool TryMinimalDirect(lua_State* MainThread)
 {
     if (!MainThread)
@@ -4946,6 +4973,7 @@ static bool TryMinimalDirect(lua_State* MainThread)
                 RegisterEngineEnvironmentV17(MainThread);
                 RegisterEngineEnvironmentV18(MainThread);
                 RegisterEngineEnvironmentV19(MainThread);
+                RegisterEngineEnvironmentV28(MainThread);
                 EnginePushGlobals(MainThread);
                 RegisterClosureBridge(MainThread);
                 {

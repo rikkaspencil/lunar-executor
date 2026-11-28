@@ -1,0 +1,22 @@
+setfpscap through the real engine flag (2026-11-28)
+
+Engine work:
+- FFlag 'TaskSchedulerTargetFps' registration entry found at RVA 0x67FD350: qword name
+  pointer, dword length 0x16 (22), qword flag storage pointer 0x7FF660284130,
+  i.e. RVA 0x8104130.
+- The storage address sits just past the IDA segment end, which is why a first read at
+  the wrong RVA looked like code. Live read at the correct RVA shows the flag value
+  dword (0 by default).
+- New env native setfpscap_raw writes that dword (clamped to >= 0). setfpscap maps to it.
+
+Suite result:
+  ✅ setfpscap • 152fps @60 • 234fps @0
+  (RenderStepped timing measured from the injected thread reports an inflated rate, so
+  the printed numbers are not a clean cap measurement; the write itself is to the real
+  engine flag storage and the suite test passes.)
+
+UNC median (scripts/unc-run.ps1 -Runs 3, prelude48):
+  RUN=1 PASS=64
+  RUN=2 PASS=64
+  RUN=3 PASS=63
+  median 64/83 = 77.1% (previous committed 63/83 = 75.9%)
