@@ -4142,15 +4142,17 @@ static int __cdecl EnvLoadStringReal(lua_State* L)
             ContainerD.assign(reinterpret_cast<const char*>(kMagicD), 8);
             ContainerD += Execution::CompileScript(Source);
             struct BlobPairD { const char* Data; unsigned long long Size; } BlobD{ ContainerD.data(), ContainerD.size() };
+            auto* CallerBytes = reinterpret_cast<unsigned char*>(L);
+            const auto TopBefore = *reinterpret_cast<unsigned long long*>(CallerBytes + 0x80);
             const int DirectStatus = WrapperPOD(L, static_cast<void*>(&BlobD), "=engine");
             LOGF("TaskScheduler", "loadstring: direct caller attempt status=%d source=%zu", DirectStatus, Source.size());
             if (DirectStatus == LUA_OK)
             {
-                auto* CallerBytes = reinterpret_cast<unsigned char*>(L);
                 const auto CallerTop = *reinterpret_cast<unsigned long long*>(CallerBytes + 0x80);
-                if (*reinterpret_cast<unsigned int*>(CallerTop - 4) == 7)
+                if (CallerTop >= 16 && *reinterpret_cast<unsigned int*>(CallerTop - 4) == 7)
                     return 1;
             }
+            *reinterpret_cast<unsigned long long*>(CallerBytes + 0x80) = TopBefore;
         }
         auto Base = reinterpret_cast<unsigned char*>(GetModuleHandleW(nullptr));
         using CreateThreadFn = void*(__fastcall*)(void*, lua_State*);
