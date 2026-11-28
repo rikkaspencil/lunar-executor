@@ -1,0 +1,17 @@
+namecall hook wall (2026-11-28)
+
+Probe:
+  NC0 function function          (hookmetamethod and getnamecallmethod exist)
+  NC1 true nil                   (hookmetamethod(game, '__namecall', fn) returns nil, no error)
+  NF 0                           (the hook never fires when game:GetService is called)
+  NC2 nil                        (getnamecallmethod never sees a method)
+
+So hookmetamethod on an Instance metatable is a silent no-op in this bridge: it neither
+returns a reference nor takes effect, and the engine's namecall dispatch does not consult
+the patched field. getnamecallmethod therefore has no context to report.
+
+Fix direction: the engine's namecall slot for Instance metatables has to be patched where
+the VM actually reads it (the metatable's namecall entry), not through the generic
+__namecall table field. That binding does not exist yet.
+
+No code change; stable build unchanged.
