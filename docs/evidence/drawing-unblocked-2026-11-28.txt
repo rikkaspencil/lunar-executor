@@ -1,0 +1,30 @@
+Drawing bridge unblocked and UNC gain (2026-11-28)
+
+Fixes applied:
+1. Globals table made writable before the engineenv bridge registrations
+   (registration previously ran against a read-only globals table).
+2. Bridge tables stored in a __lunar_bridge_surface container because the globals
+   table rejects table-valued writes while accepting function values.
+3. MakeTable creates tables through engine luaL_register, fetches them by serial name,
+   clears the engine readonly byte, and then removes the serial name from globals so
+   environment attribution tests do not see the pollution.
+4. DrawNew attaches the object metatable directly (LuaTable+0x10) instead of using
+   bridge::ProtectedCall, whose engine pcall path returns no results in this build.
+
+Verified live:
+  EngineBridgeDrawing.new('Square') -> table, Visible false (boolean), Destroy and
+  Remove are functions; Drawing.new('Square') -> table.
+
+UNC median measurement (scripts/unc-run.ps1 -Runs 3):
+  RUN=1 PASS=48
+  RUN=2 PASS=50
+  RUN=3 PASS=50
+  median 50/83 = 60.2% (previous committed median 46-47, 56.6%)
+
+Fresh run failure list (33): cache.invalidate, cache.iscached, cache.replace,
+getscriptclosure, hookfunction, isexecutorclosure, loadstring, newcclosure,
+debug.getconstant, debug.getinfo, debug.getproto, debug.getstack, debug.setstack,
+getcallbackvalue, gethiddenproperty, sethiddenproperty, isscriptable, setscriptable,
+getnamecallmethod, lz4compress, lz4decompress, setfpscap, getgenv, getrenv,
+getscripthash, getsenv, getthreadidentity, setthreadidentity, Drawing.Fonts,
+isrenderobj, getrenderproperty, setrenderproperty, cleardrawcache.

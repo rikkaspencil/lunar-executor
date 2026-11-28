@@ -7,7 +7,7 @@ Single source of truth for what is verified, what is not, and what blocks the go
 | Suite | Result | Method | Evidence |
 | --- | --- | --- | --- |
 | eUNC | 192-193 of 195 = 98.46-98.97% | scripts/eunc-run.ps1, retries on launch stalls | docs/eunc/history.jsonl |
-| UNC | median 46-47 of 83 (~56%) | scripts/unc-run.ps1 (median of N) | docs/evidence/unc-*.txt, docs/unc/history.jsonl |
+| UNC | median 50 of 83 (60.2%) | scripts/unc-run.ps1 (median of N) | docs/evidence/drawing-unblocked-2026-11-28.txt, docs/unc/history.jsonl |
 | Myriad | no completed score | suite loads and spawns tests in place 79035306837882, but the place handshake never returns | docs/evidence/unc-*.txt notes |
 | sUNC | not run | test place <sunc-place-id> does not accept the join (client falls back to the default place); the self-contained mirror suite loads but printed no verified result | docs/evidence/sunc-attempts-2026-11-28.txt |
 
@@ -19,7 +19,7 @@ Rules in use:
 
 ## Verified environment capabilities
 
-Working, with real behaviour: loadstring (own compiler + engine loader), HttpGet/HttpGetAsync/request (chunked bodies, real network), filesystem, base64, AES-CBC crypt with IV and roundtrip, getgc/filtergc/getreg, getupvalues/setupvalue/getconstants, getconnections/firesignal/fireclickdetector/fireproximityprompt (via real connection walk), getrawmetatable/setrawmetatable/hookmetamethod for tables, setreadonly/isreadonly, identity, thread identity natives, getinstances/scripts filters, Drawing table exposure (objects blocked, see below).
+Working, with real behaviour: loadstring (own compiler + engine loader), HttpGet/HttpGetAsync/request (chunked bodies, real network), filesystem, base64, AES-CBC crypt with IV and roundtrip, getgc/filtergc/getreg, getupvalues/setupvalue/getconstants, getconnections/firesignal/fireclickdetector/fireproximityprompt (via real connection walk), getrawmetatable/setrawmetatable/hookmetamethod for tables, setreadonly/isreadonly, identity, thread identity natives, getinstances/scripts filters, Drawing.new with real object tables (Visible/Destroy/Remove) and Remove support.
 
 ## Known blockers (all VM-level)
 

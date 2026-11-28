@@ -4916,6 +4916,11 @@ static bool TryMinimalDirect(lua_State* MainThread)
             const auto MainGlobal = *reinterpret_cast<unsigned long long*>(reinterpret_cast<unsigned char*>(MainThread) + 0x68);
             InstallThreadSecurityHook(MainThread);
             EnableClientHttp();
+            {
+                const auto BridgeGt = *reinterpret_cast<unsigned long long*>(reinterpret_cast<unsigned char*>(MainThread) + 0x50);
+                if (BridgeGt)
+                    *reinterpret_cast<unsigned char*>(BridgeGt + 0x05) = 0;
+            }
             if (std::filesystem::exists(Dir / "engineenv.txt"))
             {
                 RegisterEngineEnvironment(MainThread);

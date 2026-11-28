@@ -84,21 +84,68 @@ namespace bridge
     bool MakeTable(lua_State* L, TValue& Out)
     {
         Out = MakeNil();
-        return rbxbridge::NewTable(L, &Out);
+        static volatile long Counter = 0;
+        char Name[64] = {};
+        std::snprintf(Name, sizeof(Name), "__lunar_tbl_%u_%ld", static_cast<unsigned>(GetCurrentProcessId()),
+                      static_cast<long>(InterlockedIncrement(&Counter)));
+        struct EmptyReg { const char* Name; void* Function; };
+        static EmptyReg kEmpty[1] = { { nullptr, nullptr } };
+        using RegFn = void(__cdecl*)(lua_State*, const char*, const void*);
+        auto* Base = reinterpret_cast<unsigned char*>(GetModuleHandleW(nullptr));
+        reinterpret_cast<RegFn>(Base + 0x255FF60)(L, Name, static_cast<const void*>(kEmpty));
+        if (!GetGlobalValue(L, Name, Out) || !IsTable(Out))
+            return false;
+        if (Out.value)
+            *reinterpret_cast<unsigned char*>(Out.value + 0x05) = 0;
+        // Clear the serial name from the globals table so table creation does not pollute
+        // the environment that attribution tests enumerate.
+        {
+            const std::uint64_t globals = GlobalsTable(L);
+            TValue Nil = MakeNil();
+            if (globals)
+                rbxbridge::SetField(L, globals, Name, &Nil);
+        }
+        return true;
+    }
+
+    static TValue g_BridgeContainer{};
+    static bool g_BridgeContainerValid = false;
+
+    static bool EnsureContainer(lua_State* L)
+    {
+        if (g_BridgeContainerValid)
+            return true;
+        struct EmptyReg { const char* Name; void* Function; };
+        static EmptyReg kEmpty[1] = { { nullptr, nullptr } };
+        using RegFn = void(__cdecl*)(lua_State*, const char*, const void*);
+        auto* Base = reinterpret_cast<unsigned char*>(GetModuleHandleW(nullptr));
+        reinterpret_cast<RegFn>(Base + 0x255FF60)(L, "__lunar_bridge_surface", static_cast<const void*>(kEmpty));
+        TValue Captured = MakeNil();
+        if (!GetGlobalValue(L, "__lunar_bridge_surface", Captured) || !IsTable(Captured))
+            return false;
+        g_BridgeContainer = Captured;
+        g_BridgeContainerValid = true;
+        return true;
     }
 
     bool GetGlobalValue(lua_State* L, const char* Name, TValue& Out)
     {
         Out = MakeNil();
-        return rbxbridge::GetGlobal(L, Name, &Out);
+        if (rbxbridge::GetGlobal(L, Name, &Out) && Out.tt != 0)
+            return true;
+        if (g_BridgeContainerValid && IsTable(g_BridgeContainer))
+            return GetField(L, &g_BridgeContainer, Name, &Out) && Out.tt != 0;
+        return false;
     }
 
     bool SetGlobalValue(lua_State* L, const char* Name, const TValue& Value)
     {
         const std::uint64_t globals = GlobalsTable(L);
-        if (!globals)
-            return false;
-        return rbxbridge::SetField(L, globals, Name, &Value);
+        if (globals && rbxbridge::SetField(L, globals, Name, &Value))
+            return true;
+        if (EnsureContainer(L))
+            return rbxbridge::SetField(L, static_cast<std::uint64_t>(g_BridgeContainer.value), Name, &Value);
+        return false;
     }
 
     bool GetFieldAny(lua_State* L, const TValue& Target, const char* Key, TValue& Out)

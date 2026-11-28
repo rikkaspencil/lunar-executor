@@ -329,25 +329,16 @@ namespace
         bridge::SetFieldInt(L, Table.value, "_id", static_cast<int>(Object->Id));
         bridge::SetFieldString(L, Table.value, "Type", TypeName(Type));
 
-        TValue SetMetatable;
-        if (!bridge::GetGlobalValue(L, "setmetatable", SetMetatable) || !bridge::IsFunction(SetMetatable))
-        {
-            bridge::RestoreTop(L, Save);
-            bridge::PushNil(L);
-            bridge::PushString(L, "Drawing.new: setmetatable is not available in this state");
-            return 2;
-        }
-
-        TValue Args[2] = { Table, Metatable };
-        bool Ok = false;
-        TValue Result;
-        if (!bridge::ProtectedCall(L, SetMetatable, Args, 2, Ok, Result) || !Ok)
+        if (!Table.value || !Metatable.value)
         {
             bridge::RestoreTop(L, Save);
             bridge::PushNil(L);
             bridge::PushString(L, "Drawing.new: the object metatable could not be attached");
             return 2;
         }
+        // LuaTable::metatable lives at +0x10; both tables are reachable from engine globals,
+        // so no GC barrier is needed for this attachment.
+        *reinterpret_cast<void**>(reinterpret_cast<unsigned char*>(Table.value) + 0x10) = reinterpret_cast<void*>(Metatable.value);
 
         TValue Registry;
         if (bridge::GetGlobalValue(L, kRegistryName, Registry) && bridge::IsTable(Registry))
