@@ -1,0 +1,24 @@
+Proto child array encoding in the loader (2026-11-28)
+
+Disassembly of the child-link loop in the loader at RVA 0x25781D0:
+  0x257c64c  rbx = proto + 0x50                 ; address of the p field
+  0x257c654  [rbx] = r14 + rbx                   ; stored value is r14 plus the field address
+  0x257c657  [proto + 0xBC] = edi                 ; sizep = child count
+  0x257c670..0x257c68e  loop writes child pointers into the array, computing each
+                        destination as (slot - field) + stored
+
+So the p field is stored in the f+p form: value = base + fieldAddress, where base is the
+array allocation offset. Decoding a runtime value therefore needs (stored - fieldAddress),
+not the stored value itself. Our runtime measurement saw stored == fieldAddress for every
+sampled Proto, which decodes to a base of zero, and sizep read as zero at 0xBC.
+
+That combination means the Protos reached from our closures were never through this loop
+with a non-zero child count: either the compile+load path for executor chunks serializes
+children in a form this loop does not link, or the Protos we reach are not the loader-built
+ones. Both are consistent with the fact that nested functions in ordinary scripts still
+execute correctly (they are linked for game chunks), while debug.getproto on a freshly
+compiled executor chunk finds no children.
+
+Next concrete check: compile a chunk, then walk the GC for Protos whose parent linkage points
+back at the chunk proto, and compare their addresses with what p would decode to. That is a
+targeted GC walk, not another blind field patch.
