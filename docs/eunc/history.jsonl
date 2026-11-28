@@ -6,3 +6,4 @@
 {"ts":"2026-11-27T22:59:18Z","runid":"1795820357-5539","suite":"eUNC","total":195,"pass":64,"not_passed":9,"unknown":122,"skipped":0,"score":32.82,"note":"signals/fire, WebSocket, Drawing, GC and debug bridges integrated"}
 {"ts":"2026-11-28T00:53:22Z","runid":"1795823599-2936","suite":"eUNC","total":195,"pass":30,"not_passed":4,"unknown":161,"skipped":0,"score":15.38,"note":"regression: native global registration shadowed the Lua wrapper layer; fix by moving wrappers into engine env"}
 {"ts":"2026-11-28T01:24:28Z","runid":"1795829066-9971","suite":"eUNC","total":195,"pass":54,"not_passed":9,"unknown":132,"skipped":0,"score":27.69,"note":"bundle end-to-end after working loadstring + full-body HTTP; closures/metatables still missing"}
+{"ts":"2026-11-28T01:27:47Z","runid":"1795829265-1088","suite":"eUNC","total":195,"pass":76,"not_passed":14,"unknown":105,"skipped":0,"score":38.97,"note":"HTTP response-table surface and instance/scripts wrappers added; 22 new passes"}

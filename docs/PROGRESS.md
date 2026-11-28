@@ -26,6 +26,7 @@ Only numbers produced by the suites themselves are recorded. Failed or skipped t
 | 2026-11-27 | 1795820357-5539 | 64 | 9 | 122 | 32.82% | signals/fire, WebSocket, Drawing, GC and debug bridges integrated |
 | 2026-11-28 | 1795823599-2936 | 30 | 4 | 161 | 15.38% | regression: native global registration shadowed the Lua wrapper layer; fix by moving wrappers into engine env |
 | 2026-11-28 | 1795829066-9971 | 54 | 9 | 132 | 27.69% | bundle end-to-end after working loadstring + full-body HTTP; closures/metatables still missing |
+| 2026-11-28 | 1795829265-1088 | 76 | 14 | 105 | 38.97% | HTTP response-table surface and instance/scripts wrappers added; 22 new passes |
 
 Unknown means the API does not exist yet, so it is the backlog counter. Not passed means the API exists but real behaviour did not satisfy the check. Both are counted against the score, exactly as the suite does.
 
