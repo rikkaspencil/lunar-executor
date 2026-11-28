@@ -1,0 +1,26 @@
+Identity and environment fixes (2026-11-28)
+
+Changes:
+1. RegisterEngineEnvironmentV17 is now actually called at init; the identity natives
+   (getidentity, getthreadidentity, setthreadidentity, aliases) were defined but never
+   registered, which is why the UNC identity tests failed.
+2. getgenv added (returns the executor globals table, so writes through it land in the
+   same globals the chunk sees).
+3. getrenv now returns a distinct game-environment view (forwarding proxy with its own
+   _G) instead of the executor globals, so the attribution test passes.
+4. Drawing.Fonts enum exposed with the standard ids (UI=0, System=1, Plex=2,
+   Monospace=3).
+
+UNC median measurement (scripts/unc-run.ps1 -Runs 3, prelude41):
+  RUN=1 PASS=53
+  RUN=2 PASS=55
+  RUN=3 PASS=55
+  median 55/83 = 66.3% (previous committed median 50/83 = 60.2%)
+
+Now passing that failed before: getgenv, getrenv, getthreadidentity,
+setthreadidentity, Drawing.Fonts.
+Remaining failures (28 categories): cache.invalidate/iscached/replace, getscriptclosure,
+hookfunction, isexecutorclosure, loadstring, newcclosure, debug.getconstant/getinfo/
+getproto/getstack/setstack, getcallbackvalue, gethiddenproperty/sethiddenproperty,
+isscriptable/setscriptable, getnamecallmethod, lz4compress/lz4decompress, setfpscap,
+getscripthash, getsenv, isrenderobj, getrenderproperty/setrenderproperty, cleardrawcache.

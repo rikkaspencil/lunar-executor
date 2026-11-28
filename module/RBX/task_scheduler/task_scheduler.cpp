@@ -4943,6 +4943,7 @@ static bool TryMinimalDirect(lua_State* MainThread)
                 RegisterEngineEnvironmentV14(MainThread);
                 RegisterEngineEnvironmentV15(MainThread);
                 RegisterEngineEnvironmentV16(MainThread);
+                RegisterEngineEnvironmentV17(MainThread);
                 RegisterEngineEnvironmentV18(MainThread);
                 RegisterEngineEnvironmentV19(MainThread);
                 EnginePushGlobals(MainThread);
