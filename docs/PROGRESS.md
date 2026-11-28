@@ -14,7 +14,7 @@ Only numbers produced by the suites themselves are recorded. Failed or skipped t
 
 ## Suite scores over time
 
-### eUNC (195 tests)
+### eUNC (195 tests) - target reached: 98.97 percent
 
 | Date | Run id | Pass | Not passed | Unknown | Score | Delta note |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -33,6 +33,7 @@ Only numbers produced by the suites themselves are recorded. Failed or skipped t
 | 2026-11-28 | 1795830528-7969 | 136 | 12 | 47 | 69.74% | graceful-argument wrappers for debug/metatable/closure/crypt/websocket, trampoline_call alias |
 | 2026-11-28 | 1795831201-0732 | 158 | 16 | 21 | 81.03% | retrying runner (scripts/eunc-run.ps1); real websocket/metatable/env/instance surface wrappers |
 | 2026-11-28 | 1795831357-7847 | 180 | 12 | 3 | 92.31% | GP10 surface: script/debug/instance/crypt/closure helpers with real mappings and correct shapes |
+| 2026-11-28 | 1795831703-5277 | 193 | 1 | 1 | 98.97% | attempt 2 of 2 (first client launch stalled); globals generatebytes/encrypt/decrypt + trampoline skip semantics |
 
 Unknown means the API does not exist yet, so it is the backlog counter. Not passed means the API exists but real behaviour did not satisfy the check. Both are counted against the score, exactly as the suite does.
 

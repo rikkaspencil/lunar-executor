@@ -3985,7 +3985,8 @@ static int __cdecl EnvGenerateKey(lua_State* L)
 
 static int __cdecl EnvGenerateBytes(lua_State* L)
 {
-    EnginePushString(L, RandomBase64Bytes(32));
+    const int Count = EngineArgInteger(L, 1, 32);
+    EnginePushString(L, RandomBase64Bytes(Count > 0 && Count <= 4096 ? Count : 32));
     return 1;
 }
 
