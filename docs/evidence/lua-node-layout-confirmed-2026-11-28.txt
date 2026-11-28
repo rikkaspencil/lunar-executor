@@ -1,0 +1,21 @@
+LuaTable node layout confirmed against the current binary (0.748, image base 0x7FF658180000):
+
+Source: decompiled lua_rawgeti at RVA 0x25506C0.
+
+Observed in the decompilation:
+  node array pointer = [table + 0x28]
+  node array index    = hash & ((1 << lsizenode) - 1), lsizenode = byte [table + 0x04]
+  node size           = 32 bytes  (i += 4 * (v9 >> 4) with i as double*)
+  node key tag        = low nibble of dword [node + 0x1C]
+  node key value      = qword [node + 0x10]  (compared as i[2] for numbers)
+  node value          = TValue at [node + 0x00]
+  chain next          = upper bits of dword [node + 0x1C]
+
+This matches docs/BRIDGE-GC.md exactly, so the earlier direct node scan used the
+right layout. Its startup crash was therefore not a layout error: the read path
+returned a value that a later registration step used as a table and corrupted the
+engine, which points at match/validation logic rather than offsets.
+
+Next attempt must validate a candidate node by (a) exact string length and bytes,
+(b) the value TValue tag being non-nil and plausible for the requested name, and
+(c) only be used for read purposes, never to satisfy a write path.
