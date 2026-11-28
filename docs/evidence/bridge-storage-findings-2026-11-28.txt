@@ -35,3 +35,14 @@ Reverted after the experiment; stable build restored (UNC band unchanged).
    checks, but its return value is a string. The next debug target is DrawNew's return
    path / PushValueCopy of the constructed object table (TValue copy or stack reuse).
    Reverted to the stable build after the probe.
+
+5) Return-path instrumentation (round 93):
+   With early-writable + container storage applied, DrawNew's instrumented return block
+   (file log immediately before/after PushValueCopy) never fired, while the Lua probe
+   still showed:
+     D4A table function table function
+     D4B true string nil
+   i.e. EngineBridgeDrawing.new is a function but returns a string, and DrawNew is not
+   the code path being executed. This suggests the public table's 'new' entry does not
+   resolve to DrawNew in this build (registration mapping/ABI), which is the next thing
+   to verify. Reverted to the stable build.
