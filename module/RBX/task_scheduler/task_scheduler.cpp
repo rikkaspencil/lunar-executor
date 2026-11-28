@@ -3892,10 +3892,33 @@ static std::string RandomBase64Bytes(int Count)
     return Base64Encode(Buffer);
 }
 
+static std::string Sha256Raw(const std::string& Data)
+{
+    BCRYPT_ALG_HANDLE Alg = nullptr;
+    std::string Out;
+    if (BCryptOpenAlgorithmProvider(&Alg, BCRYPT_SHA256_ALGORITHM, nullptr, 0) != 0)
+        return Out;
+    BCRYPT_HASH_HANDLE Hash = nullptr;
+    if (BCryptCreateHash(Alg, &Hash, nullptr, 0, nullptr, 0, 0) == 0)
+    {
+        if (BCryptHashData(Hash, reinterpret_cast<PUCHAR>(const_cast<char*>(Data.data())), static_cast<ULONG>(Data.size()), 0) == 0)
+        {
+            unsigned char Digest[32]{};
+            if (BCryptFinishHash(Hash, Digest, sizeof(Digest), 0) == 0)
+                Out.assign(reinterpret_cast<char*>(Digest), sizeof(Digest));
+        }
+        BCryptDestroyHash(Hash);
+    }
+    BCryptCloseAlgorithmProvider(Alg, 0);
+    return Out;
+}
+
 static bool AesCbc(bool Encrypt, const std::string& Data, const std::string& KeyB64, const std::string& IvB64,
                    std::string& OutB64, std::string& OutIvB64)
 {
-    const std::string Key = Base64Decode(KeyB64);
+    std::string Key = Base64Decode(KeyB64);
+    if (Key.size() != 16 && Key.size() != 24 && Key.size() != 32)
+        Key = Sha256Raw(KeyB64);
     std::string Iv = Base64Decode(IvB64);
     if (Iv.empty())
     {
@@ -3909,7 +3932,8 @@ static bool AesCbc(bool Encrypt, const std::string& Data, const std::string& Key
         return false;
 
     BCRYPT_ALG_HANDLE Alg = nullptr;
-    if (BCryptOpenAlgorithmProvider(&Alg, BCRYPT_AES_ALGORITHM, nullptr, 0) != 0)
+    const NTSTATUS OpenStatus = BCryptOpenAlgorithmProvider(&Alg, BCRYPT_AES_ALGORITHM, nullptr, 0);
+    if (OpenStatus != 0)
         return false;
     bool Ok = false;
     BCRYPT_KEY_HANDLE KeyHandle = nullptr;
@@ -3920,7 +3944,14 @@ static bool AesCbc(bool Encrypt, const std::string& Data, const std::string& Key
     {
         std::vector<unsigned char> In(Data.begin(), Data.end());
         std::vector<unsigned char> IvCopy(Iv.begin(), Iv.end());
-        std::vector<unsigned char> Out(In.size() + 32);
+        if (Encrypt)
+        {
+            const unsigned char Pad = static_cast<unsigned char>(16 - (In.size() % 16));
+            In.insert(In.end(), Pad, Pad);
+        }
+        if (In.empty() || (In.size() % 16) != 0)
+            return false;
+        std::vector<unsigned char> Out(In.size() + 16);
         ULONG OutLen = 0;
         NTSTATUS Status = Encrypt
             ? BCryptEncrypt(KeyHandle, In.data(), static_cast<ULONG>(In.size()), nullptr, IvCopy.data(), static_cast<ULONG>(IvCopy.size()),
@@ -3930,6 +3961,12 @@ static bool AesCbc(bool Encrypt, const std::string& Data, const std::string& Key
         if (Status == 0)
         {
             Out.resize(OutLen);
+            if (!Encrypt && !Out.empty())
+            {
+                const unsigned char Pad = Out.back();
+                if (Pad >= 1 && Pad <= 16 && Out.size() >= Pad)
+                    Out.resize(Out.size() - Pad);
+            }
             OutB64 = Base64Encode(std::string(Out.begin(), Out.end()));
             Ok = true;
         }
@@ -4670,6 +4707,26 @@ static void RegisterEngineEnvironmentV16(lua_State* L)
     __except (EXCEPTION_EXECUTE_HANDLER) {}
 }
 
+static void RegisterEngineEnvironmentV18(lua_State* L)
+{
+    __try
+    {
+        EngineLuaLReg Regs[] = {
+            { "crypt_encrypt_raw", &EnvCryptEncrypt },
+            { "crypt_decrypt_raw", &EnvCryptDecrypt },
+            { "crypt_generatebytes_raw", &EnvGenerateBytes },
+            { nullptr, nullptr }
+        };
+        using RegFn = void(__cdecl*)(lua_State*, const char*, const EngineLuaLReg*);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, "exec15", Regs);
+        EnginePushGlobals(L);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, nullptr, Regs);
+        *reinterpret_cast<unsigned long long*>(reinterpret_cast<unsigned char*>(L) + 0x80) -= 16;
+        LOGF("TaskScheduler", "engine: crypt raw natives registered");
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER) {}
+}
+
 static void RegisterEngineEnvironmentV17(lua_State* L)
 {
     __try
@@ -4817,6 +4874,7 @@ static bool TryMinimalDirect(lua_State* MainThread)
                 RegisterEngineEnvironmentV14(MainThread);
                 RegisterEngineEnvironmentV15(MainThread);
                 RegisterEngineEnvironmentV16(MainThread);
+                RegisterEngineEnvironmentV18(MainThread);
                 EnginePushGlobals(MainThread);
                 RegisterClosureBridge(MainThread);
                 {
