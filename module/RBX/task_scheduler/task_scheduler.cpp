@@ -3853,6 +3853,7 @@ extern "C" void RegisterSignalsBridge(lua_State* L);
 extern "C" void RegisterWSBridge(lua_State* L);
 extern "C" void RegisterDrawingBridge(lua_State* L);
 extern "C" void RegisterGCBridge(lua_State* L);
+extern "C" void RegisterClosureBridge(lua_State* L);
 
 #include <bcrypt.h>
 #pragma comment(lib, "bcrypt.lib")
@@ -4222,6 +4223,9 @@ static bool TryMinimalDirect(lua_State* MainThread)
                 RegisterGCBridge(MainThread);
                 RegisterEngineEnvironmentV7(MainThread);
                 RegisterEngineEnvironmentV8(MainThread);
+                EnginePushGlobals(MainThread);
+                RegisterClosureBridge(MainThread);
+                *reinterpret_cast<unsigned long long*>(reinterpret_cast<unsigned char*>(MainThread) + 0x80) -= 16;
             }
             ForceHttpEnabledOnServices();
             OverrideCapsResolver();

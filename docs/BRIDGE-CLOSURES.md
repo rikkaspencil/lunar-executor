@@ -203,13 +203,13 @@ They read and write the table readonly byte at `t+0x05` and refuse when the byte
 readable or writable, raising instead of returning a fake boolean. This mirrors
 `lua_setreadonly(L, idx, bool)`.
 
-What it deliberately does not do: the engine's own freeze helper at 0x2582A60 (called by
-`table.freeze` at 0x58C1601, verified: it reads `[t+5]`, compares with the request, writes
-`[t+5] = 1` and rehashes on the unfreeze path) also performs GC barrier work and, on
-unfreeze, rebuilds the node array. Setting the byte directly does none of that. For the
-executor use case (make a table writable, mutate it, put it back) that is the desired
-behaviour, but it is a difference from `table.freeze` and is recorded here rather than
-hidden.
+What it deliberately does not do: the engine's own freeze helper at 0x2582A60 (reached by
+`table.freeze` at 0x58C1629; it reads `[t+5]`, compares it with the requested state, writes
+`[t+5] = 1` on the freeze path) also performs engine side bookkeeping beyond flipping the
+byte: the rest of its body walks the table's node array. `setreadonly` here flips the byte
+only, which is exactly what `lua_setreadonly(L, idx, bool)` does. For the executor use case
+(make a table writable, mutate it, put it back) that is the desired behaviour, but it is a
+difference from `table.freeze` and it is recorded here rather than hidden.
 
 ### getnamecallmethod() -> string | nil
 
@@ -283,7 +283,7 @@ Four independent engine paths agree:
 
 ## 7. Build check
 
-Built with its own output tree, no client process touched:
+Built with its own output tree, no client process started or killed:
 
 ```
 MSBuild.exe module\Module.vcxproj /nologo /m /v:m ^
@@ -291,6 +291,13 @@ MSBuild.exe module\Module.vcxproj /nologo /m /v:m ^
   /p:OutDir=C:\...\executor-rebuild\module\build_agentHook\ ^
   /p:IntDir=C:\...\executor-rebuild\module\build_agentHook\obj\
 ```
+
+Result on 2026-11-28: 0 errors, exit code 0, `module\build_agentHook\Lunar-Module.dll`
+written with the four new translation units compiled in (ClosureHooks.cpp,
+ClosureFactory.cpp, MetatableState.cpp, RegisterClosures.cpp appear in the compile log, and
+the DLL contains `__cbridge_factory`, `__cbridge_registry` and `closure_bridge`). The only
+warnings in the run came from pre-existing module and dependency sources, none from these
+files.
 
 ## 8. Live verification
 
