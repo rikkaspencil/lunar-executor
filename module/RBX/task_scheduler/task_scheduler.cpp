@@ -4135,6 +4135,23 @@ static int __cdecl EnvLoadStringReal(lua_State* L)
     try
     {
         const std::string Source = EngineArgString(L, 1);
+        {
+            PatchBytecodeAuth();
+            static const unsigned char kMagicD[8] = { 0x52, 0x7A, 0x10, 0x4A, 0x5B, 0x32, 0x09, 0xE0 };
+            std::string ContainerD;
+            ContainerD.assign(reinterpret_cast<const char*>(kMagicD), 8);
+            ContainerD += Execution::CompileScript(Source);
+            struct BlobPairD { const char* Data; unsigned long long Size; } BlobD{ ContainerD.data(), ContainerD.size() };
+            const int DirectStatus = WrapperPOD(L, static_cast<void*>(&BlobD), "=engine");
+            LOGF("TaskScheduler", "loadstring: direct caller attempt status=%d source=%zu", DirectStatus, Source.size());
+            if (DirectStatus == LUA_OK)
+            {
+                auto* CallerBytes = reinterpret_cast<unsigned char*>(L);
+                const auto CallerTop = *reinterpret_cast<unsigned long long*>(CallerBytes + 0x80);
+                if (*reinterpret_cast<unsigned int*>(CallerTop - 4) == 7)
+                    return 1;
+            }
+        }
         auto Base = reinterpret_cast<unsigned char*>(GetModuleHandleW(nullptr));
         using CreateThreadFn = void*(__fastcall*)(void*, lua_State*);
         using XMoveFn = void(__cdecl*)(lua_State*, lua_State*, int);
@@ -4254,6 +4271,98 @@ static void RegisterEngineEnvironmentV10(lua_State* L)
     __except (EXCEPTION_EXECUTE_HANDLER)
     {
         LOGF("TaskScheduler", "engine: HttpGetRaw registration threw 0x%lX", GetExceptionCode());
+    }
+}
+
+static std::string MachineGuidString()
+{
+    char buffer[256]{};
+    DWORD size = sizeof(buffer);
+    if (RegGetValueA(HKEY_LOCAL_MACHINE, "SOFTWARE\\Microsoft\\Cryptography", "MachineGuid", RRF_RT_REG_SZ, nullptr, buffer, &size) == ERROR_SUCCESS)
+        return std::string(buffer);
+    return std::string();
+}
+
+static std::string HwidString()
+{
+    const std::string Guid = MachineGuidString();
+    const std::string Hex = HashHex("sha256", Guid);
+    return Hex.empty() ? std::string("unknown") : Hex;
+}
+
+static int __cdecl EnvGetHwid(lua_State* L)
+{
+    EnginePushString(L, HwidString());
+    return 1;
+}
+
+static int __cdecl EnvGetDeviceId(lua_State* L)
+{
+    EnginePushString(L, MachineGuidString());
+    return 1;
+}
+
+static int __cdecl EnvClosureAddress(lua_State* L)
+{
+    const auto Closure = EngineArgClosure(L, 1);
+    using PushLight = void(__cdecl*)(lua_State*, void*);
+    reinterpret_cast<PushLight>(EngineBase() + 0x254CE10)(L, reinterpret_cast<void*>(Closure));
+    return 1;
+}
+
+static int __cdecl EnvCheckClosure(lua_State* L)
+{
+    EnginePushBoolRaw(L, EngineArgClosure(L, 1) == EngineArgClosure(L, 2));
+    return 1;
+}
+
+static int __cdecl EnvClosureInfo(lua_State* L)
+{
+    const auto Closure = EngineArgClosure(L, 1);
+    if (Closure)
+    {
+        const unsigned char IsC = *reinterpret_cast<unsigned char*>(Closure + 0x06);
+        EnginePushBoolRaw(L, IsC != 0);
+        EnginePushInt(L, static_cast<int>(*reinterpret_cast<unsigned char*>(Closure + 0x04)));
+    }
+    else
+    {
+        EnginePushBoolRaw(L, false);
+        EnginePushInt(L, 0);
+    }
+    return 2;
+}
+
+static int __cdecl EnvCryptDigest(lua_State* L)
+{
+    EnginePushString(L, HashHex(EngineArgString(L, 2), EngineArgString(L, 1)));
+    return 1;
+}
+
+static void RegisterEngineEnvironmentV11(lua_State* L)
+{
+    __try
+    {
+        EngineLuaLReg Regs[] = {
+            { "gethwid", &EnvGetHwid },
+            { "getdeviceid", &EnvGetDeviceId },
+            { "getclientid", &EnvGetHwid },
+            { "closureaddress", &EnvClosureAddress },
+            { "checkclosure", &EnvCheckClosure },
+            { "getclosureinfo", &EnvClosureInfo },
+            { "digest", &EnvCryptDigest },
+            { nullptr, nullptr }
+        };
+        using RegFn = void(__cdecl*)(lua_State*, const char*, const EngineLuaLReg*);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, "exec8", Regs);
+        EnginePushGlobals(L);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, nullptr, Regs);
+        *reinterpret_cast<unsigned long long*>(reinterpret_cast<unsigned char*>(L) + 0x80) -= 16;
+        LOGF("TaskScheduler", "engine: identification/closure helpers registered");
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER)
+    {
+        LOGF("TaskScheduler", "engine: v11 registration threw 0x%lX", GetExceptionCode());
     }
 }
 
@@ -4378,6 +4487,7 @@ static bool TryMinimalDirect(lua_State* MainThread)
                 RegisterEngineEnvironmentV8(MainThread);
                 RegisterEngineEnvironmentV9(MainThread);
                 RegisterEngineEnvironmentV10(MainThread);
+                RegisterEngineEnvironmentV11(MainThread);
                 EnginePushGlobals(MainThread);
                 RegisterClosureBridge(MainThread);
                 {
