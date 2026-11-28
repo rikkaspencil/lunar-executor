@@ -61,3 +61,21 @@ Reverted after the experiment; stable build restored (UNC band unchanged).
    The next step is branch-level logging inside DrawNew (entry argument count and which
    error/success branch is taken), because success-path logging previously never fired.
    Reverted to the stable build.
+
+7) Branch-level trace (round 97):
+   With early-writable + container storage + MakeTable-via-global + readonly clear applied,
+   DrawNew executes in this order:
+     entry a=1 b=1          (argument present, string tag)
+     parsed a=1 b=6         (type parsed)
+     registry a=1           (EnsureRegistry true)
+     metatable a=1 b=6      (EnsureMetatable true, table)
+     objcreated a=1
+     maketable a=1 b=6      (object table is a real table)
+     setmeta a=1 b=7        (setmetatable found, function)
+     pcall a=0 b=0          (ProtectedCall failed with nil result)
+   No error message is captured, so ProtectedCall returns false before pcall produces
+   results: the failure is in the protected-call plumbing (EnsureStack / GetGlobal
+   'pcall' / SlotAt / Call), not in setmetatable and not in the readonly flag.
+
+   Next target: instrument ProtectedCall's early returns and the engine pcall status
+   (lua_pcall 0x254DA60) to find which step fails. Reverted to the stable build.
