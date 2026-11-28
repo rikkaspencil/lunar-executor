@@ -1,0 +1,18 @@
+Proto children layout: measured (2026-11-28)
+
+Temporary bridge diagnostic dumped the Proto integer block for functions produced by our
+own compile/load path (loadstring and suite chunks):
+
+  T2 isC=0 proto=... children=... sizek=1 sizep=0 ints=1,1,1,0,0,0,0,1510,0
+
+where ints are dwords at 0xB0,0xB4,0xB8,0xBC,0xC0,0xC4,0xC8,0xCC,0xD0:
+  0xB0 bytecodeid = 1
+  0xB4 sizeupvalues = 1
+  0xB8 sizek = 1
+  0xBC (documented sizep) = 0
+  0xCC funid = 1510
+
+So for protos produced by this build's loader, sizep reads 0 even when the source defines
+nested functions, although the children pointer field is non-null. debug.getproto cannot
+rely on the documented sizep offset; the loader's child linking for this build needs its
+own disassembly pass before another attempt. Diagnostics removed, stable build restored.
