@@ -1,4 +1,5 @@
 param(
+    [long]$PlaceId = <place-id>,
     [Parameter(Mandatory=$true)][ValidateSet('probe','launch','inject','exec','tail','flags','kill')][string]$Action,
     [string]$Build = "module\build115",
     [string]$Flags = "",
@@ -65,7 +66,7 @@ function Set-Flags([string]$Spec) {
 }
 
 function Invoke-Launch([int]$Seconds) {
-    Start-Process "roblox://experiences/start?placeId=<place-id>"
+    Start-Process ("roblox://experiences/start?placeId=" + $PlaceId)
     Start-Sleep -Seconds $Seconds
     $P = Get-CimInstance Win32_Process -Filter "Name='RobloxPlayerBeta.exe'" | Select-Object -First 1
     if (-not $P) { throw "no Roblox client after launch" }
