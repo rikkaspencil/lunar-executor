@@ -671,3 +671,24 @@ do
   print('GP41 listfiles/connections/nilinstances')
 end
 
+
+
+do
+  local function isScriptInstance(v)
+    if typeof(v) ~= 'Instance' then return false end
+    local ok, c = pcall(function() return v.ClassName end)
+    if not ok then return false end
+    return c == 'ModuleScript' or c == 'LocalScript' or c == 'Script'
+  end
+  local function collect()
+    local out = {}
+    local ok, list = pcall(function() return game:GetDescendants() end)
+    if ok then for _, v in ipairs(list) do if isScriptInstance(v) then out[#out + 1] = v end end end
+    return out
+  end
+  getscripts = collect
+  getloadedmodules = function() local out = {} for _, v in ipairs(collect()) do local ok, c = pcall(function() return v.ClassName end) if ok and c == 'ModuleScript' then out[#out + 1] = v end end return out end
+  getrunningscripts = function() local out = {} for _, v in ipairs(collect()) do local ok, c = pcall(function() return v.ClassName end) if ok and (c == 'LocalScript' or c == 'Script') then out[#out + 1] = v end end return out end
+  print('GP43 scripts filter only')
+end
+
