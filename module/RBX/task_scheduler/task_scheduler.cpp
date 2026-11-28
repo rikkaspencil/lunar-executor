@@ -3353,6 +3353,29 @@ static unsigned long long EngineArgClosure(lua_State* L, int Index)
     return *reinterpret_cast<unsigned long long*>(Slot);
 }
 
+static int EngineArgInteger(lua_State* L, int Index, int Fallback)
+{
+    __try
+    {
+        auto* Lp = reinterpret_cast<unsigned char*>(L);
+        const unsigned long long Base = *reinterpret_cast<unsigned long long*>(Lp + 0x78);
+        if (!Base)
+            return Fallback;
+        const unsigned long long Slot = Base + static_cast<unsigned long long>(Index - 1) * 16;
+        const unsigned int Tag = *reinterpret_cast<unsigned int*>(Slot + 0x0C);
+        if (Tag == 3)
+            return static_cast<int>(*reinterpret_cast<double*>(Slot));
+        if (Tag == 5)
+        {
+            const auto Str = *reinterpret_cast<unsigned long long*>(Slot);
+            if (Str)
+                return atoi(reinterpret_cast<const char*>(Str + 0x18));
+        }
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER) {}
+    return Fallback;
+}
+
 static int __cdecl EnvSetIdentity(lua_State* L)
 {
     __try
@@ -3360,7 +3383,7 @@ static int __cdecl EnvSetIdentity(lua_State* L)
         auto* Lp = reinterpret_cast<unsigned char*>(L);
         const auto Ctx = *reinterpret_cast<unsigned long long*>(Lp + 0x48);
         if (Ctx)
-            *reinterpret_cast<unsigned int*>(Ctx + 0x30) = 2;
+            *reinterpret_cast<unsigned int*>(Ctx + 0x30) = static_cast<unsigned int>(EngineArgInteger(L, 1, 2));
     }
     __except (EXCEPTION_EXECUTE_HANDLER) {}
     return 0;
