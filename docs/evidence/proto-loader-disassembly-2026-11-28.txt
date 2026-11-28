@@ -1,0 +1,25 @@
+Proto child layout: loader disassembly notes (2026-11-28)
+
+IDA observations in the bytecode loader at RVA 0x25781D0:
+  0x257c64c  lea rbx, [r15+50h]        ; field address of p (child array slot)
+  0x257c657  mov [r15+0BCh], edi       ; sizep written at +0xBC
+  0x257c684  mov edi, [r15+0BCh]       ; sizep read back for the child loop
+  0x257c6d4  cmp esi, [r15+0BCh]       ; loop bound
+  0x257c7b8  mov [r15+0C0h], rsi       ; feedback vector pointer
+  0x257c8ea  mov rax, [rcx+50h]
+  0x257c8f3  mov [rcx+50h], r12        ; relocation write into a child Proto's p slot
+
+Runtime measurement of the same field on functions produced by our compile+load path:
+  children pointer == proto + 0x50 exactly, for every sampled Proto
+  sizep at 0xBC reads 0, while sizek/sizeupvalues/bytecodeid/funid read correctly
+
+Conclusion: the +0x50 field in the runtime Proto we receive still holds the serialized
+self-relative form (stored value = field address), not a relocated absolute array, and the
+count at 0xBC is zero. The loader has a relocation step (see 0x257c8f3) that writes an
+absolute array into child protos' p slot, but the Protos reached from our closures do not
+carry it. Either our load path skips that relocation or the parent Proto we read is not the
+one the relocation pass visited.
+
+Therefore debug.getproto cannot be built on the documented sizep/p layout: the relocation
+semantics for this build have to be established first. No code attempt was made from this
+conclusion; the stable build is unchanged.
