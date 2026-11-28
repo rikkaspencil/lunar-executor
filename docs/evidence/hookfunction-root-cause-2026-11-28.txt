@@ -1,0 +1,18 @@
+hookfunction root cause (2026-11-28)
+
+Live probe:
+  H1 true function true n/a
+  H2 true function
+
+Interpretation: hookfunction returns the SAME function object that was passed in
+(ref == test is true) and that object now runs the replacement body (calling it returns
+false). The suite requires:
+  assert(test() == false)      passes
+  assert(ref() == true)        FAILS, because ref is the mutated target
+  assert(test ~= ref)          FAILS, because they are identical
+
+Fix path: return a genuine pre-hook callable. For targets with zero upvalues this can
+be done without an engine closure allocator: create a fresh Lua closure through the
+existing loadstring machinery, then set its Proto (+0x18), env (+0x10), nupvalues and
+stacksize to the saved old target values. Targets with upvalues need closure allocation
+space for the upref array and stay on the current behaviour until an allocator is bound.
