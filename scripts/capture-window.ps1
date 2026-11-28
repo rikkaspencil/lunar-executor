@@ -1,4 +1,4 @@
-param([string]$Out = "capture.png", [string]$ProcessName = "RobloxPlayerBeta")
+param([string]$Out = "capture.png", [string]$ProcessName = "RobloxPlayerBeta", [int]$ProcessId = 0)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 Add-Type @"
@@ -27,7 +27,7 @@ public static class WinCap2 {
   }
 }
 "@
-$proc = Get-Process -Name $ProcessName -ErrorAction Stop | Select-Object -First 1
+if ($ProcessId -gt 0) { $proc = Get-Process -Id $ProcessId -ErrorAction Stop } else { $proc = Get-Process -Name $ProcessName -ErrorAction Stop | Select-Object -First 1 }
 $rect = New-Object WinCap2+RECT
 $hwnd = [WinCap2]::Largest([uint32]$proc.Id, [ref]$rect)
 if ($hwnd -eq [IntPtr]::Zero) { throw "no visible window" }
