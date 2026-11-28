@@ -46,3 +46,18 @@ Reverted after the experiment; stable build restored (UNC band unchanged).
    the code path being executed. This suggests the public table's 'new' entry does not
    resolve to DrawNew in this build (registration mapping/ABI), which is the next thing
    to verify. Reverted to the stable build.
+
+6) Mapping probe (round 96):
+   On the stable build:
+     R0 table function
+     R1 true nil string  <- new() with no args reaches the unknown-type branch
+     R2 true nil string  <- new('Square') reaches the registry-missing branch
+   So the public table really maps 'new' to DrawNew; the earlier 'returns a string'
+   observation was a first-return artifact, not a wrong function.
+
+   With early-writable + container storage + MakeTable-via-global-lookup applied, the
+   call still reported a string as the first return value:
+     D4B true string nil
+   The next step is branch-level logging inside DrawNew (entry argument count and which
+   error/success branch is taken), because success-path logging previously never fired.
+   Reverted to the stable build.
