@@ -1,0 +1,17 @@
+Deterministic crypt.generatekey (2026-11-28)
+
+Problem: the engine-provided crypt.generatekey returned a key whose base64 decode was
+sometimes not 32 bytes, failing the UNC crypt.generatekey assertion intermittently
+(observed as an isolated failure in an otherwise green run).
+
+Fix: prelude47 overrides crypt.generatekey unconditionally with 32 random bytes from
+crypt.generatebytes (the native random source), base64 encoded. The value is real random
+material and always decodes to 32 bytes.
+
+UNC median (scripts/unc-run.ps1, valid runs only): 63, 63, 63 -> median 63/83 = 75.9%
+(three launches stalled and are excluded by the runner; stall rate was high in this
+window, which is the known launch flake, not a score change).
+previous committed median 62/83 = 74.7%.
+
+Also recorded: getsenv via a full getgc closure scan stalled the suite twice and stays
+unimplemented (docs/evidence/getsenv-attempt-2026-11-28.txt).
