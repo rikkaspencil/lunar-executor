@@ -70,3 +70,7 @@ v0.13.42 in this span, with the public repo regenerated and leak-scanned on each
   screenshots published as release assets on GitHub and GitLab.
 - Next: window geometry and active tab persistence, console history navigation,
   Scripts autoexec, console height and font-size sliders.
+- v0.14.1: shell geometry and active tab persistence (clamped to the desktop), console history
+  with Up/Down and draft restore, Scripts modification times and one-shot Autoexec, Console
+  height and Font size sliders. Verified live by dragging the shell, restarting the client
+  and capturing the restored position, then re-running UNC (66/67) and eUNC (98.97%).

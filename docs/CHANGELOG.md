@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.15.0
+
+### Added
+- external desktop launcher (launcher/) with Madium-style shell, editor, script list, console tail and settings
+- TCP execution path speaking the workbench framing to 127.0.0.1:1212
+- hidden attach/launch through scripts/lab.ps1
+- Madium UI specification recovered from the leaked frontend (docs/MADIUM-UI-SPEC.md)
+
+### Changed
+- the UI target is the external launcher; the in-game overlay is experimental
+
+
 ## v0.14.1
 
 ### Added

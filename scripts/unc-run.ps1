@@ -1,4 +1,4 @@
-param([int]$Runs = 3)
+﻿param([int]$Runs = 3)
 $ErrorActionPreference = 'Continue'
 $repo = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $lab = Join-Path $repo 'scripts\lab.ps1'
@@ -47,3 +47,4 @@ if ($results.Count -gt 0) {
   'NO_RESULTS'
   exit 1
 }
+

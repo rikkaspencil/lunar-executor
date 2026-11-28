@@ -1,0 +1,26 @@
+External Madium-style launcher (2026-11-28)
+
+The UI target is an EXTERNAL desktop application, not the injected overlay. Implemented by
+the UI subagent as a new standalone C++20 Win32 + Direct3D11 + ImGui project under launcher/,
+using the vendored ImGui in module/Dependencies and no new downloads.
+
+Files: launcher/Launcher.vcxproj, src/main.cpp (borderless DPI-aware window, D3D11 swapchain,
+fonts Segoe UI + Consolas, custom resize/drag), src/app.cpp (settings.json, scripts scan,
+non-blocking TCP client speaking the workbench protocol u32 BE length + script to
+127.0.0.1:1212, attach/launch through scripts/lab.ps1 hidden, log tailing), src/ui.cpp
+(Madium shell: title bar, 60 px rail, editor toolbar, TextEditor with Lua highlighting,
+console pane, status bar), README.md.
+
+Verified: cl /c 0 errors/0 warnings, MSBuild launcher project 0 warnings/0 errors, artifact
+launcher/MadiumLauncher.exe (PE32+ GUI). Live pass by the lead: window launched and captured
+(docs/evidence/launcher-first-2026-11-28.png), showing script.lua, the toolbar with client
+pill, Attach / Launch, Clear and Run, editor with line numbers, console tail and status bar.
+
+HttpGet status (user report): global HttpGet works and downloads the Infinite Yield source
+(504844 bytes). game:HttpGet is nil in this environment, so scripts that call
+loadstring(game:HttpGet(url))() fail before the download. Root cause measured: the Instance
+metatable is not a LuaTable, so bridge field reads on it fail, hookmetamethod(game,'__index')
+is a no-op and direct rawget kills the execution thread. A proxy 'game' table can supply
+HttpGet but breaks Instance-typed arguments in larger scripts and crashed the client in the
+final experiment, so it was reverted. Fixing game:HttpGet properly needs an engine-level
+instance-index hook, not a Lua shim.
