@@ -23,3 +23,8 @@ UNC median (scripts/unc-run.ps1 -Runs 3, prelude43):
 
 Known regression to investigate: crypt.generatebytes and crypt.generatekey now fail;
 they passed in the 55/83 run before the lz4/prelude additions.
+
+Image object retry (round 102): enabling Drawing.new('Image') was attempted a second
+time and stalled on the first run again (2 stalls in the first attempt, 1 in the second;
+no run completed with Image enabled). Conclusion: Image objects must stay rejected, and
+the three Image-based render tests remain out of reach without the texture pipeline.
