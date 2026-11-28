@@ -4811,6 +4811,105 @@ static void RegisterEngineEnvironmentV19(lua_State* L)
     __except (EXCEPTION_EXECUTE_HANDLER) {}
 }
 
+static int __cdecl EnvStackDiag(lua_State* L)
+{
+    char Out[1024] = {};
+    auto* Lp = reinterpret_cast<unsigned char*>(L);
+    const auto Ci = *reinterpret_cast<unsigned long long*>(Lp + 0x58);
+    const auto Base = *reinterpret_cast<unsigned long long*>(Lp + 0x78);
+    const auto Top = *reinterpret_cast<unsigned long long*>(Lp + 0x80);
+    const auto Stack = *reinterpret_cast<unsigned long long*>(Lp + 0x70);
+    int Used = snprintf(Out, sizeof(Out), "ci=%llX Lbase=%llX Ltop=%llX stack=%llX | ", Ci, Base, Top, Stack);
+    for (int i = 0; i < 8; ++i)
+    {
+        const auto V = Ci ? *reinterpret_cast<unsigned long long*>(Ci + i * 8) : 0ull;
+        Used += snprintf(Out + Used, sizeof(Out) - Used, "+%02X=%llX ", i * 8, V);
+        if (Used > 900) break;
+    }
+    EnginePushString(L, Out);
+    return 1;
+}
+
+static void RegisterEngineEnvironmentV20(lua_State* L)
+{
+    __try
+    {
+        EngineLuaLReg Regs[] = {
+            { "stackdiag", &EnvStackDiag },
+            { nullptr, nullptr }
+        };
+        using RegFn = void(__cdecl*)(lua_State*, const char*, const EngineLuaLReg*);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, "exec17", Regs);
+        EnginePushGlobals(L);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, nullptr, Regs);
+        *reinterpret_cast<unsigned long long*>(reinterpret_cast<unsigned char*>(L) + 0x80) -= 16;
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER) {}
+}
+
+static unsigned long long StackFrameBase(lua_State* L, int level)
+{
+    auto* Lp = reinterpret_cast<unsigned char*>(L);
+    auto Ci = *reinterpret_cast<unsigned long long*>(Lp + 0x58);
+    for (int i = 0; i < level && Ci; ++i)
+        Ci = *reinterpret_cast<unsigned long long*>(Ci + 0x18);
+    if (!Ci)
+        return 0;
+    return *reinterpret_cast<unsigned long long*>(Ci + 0x10);
+}
+
+static int __cdecl EnvGetStackSlot(lua_State* L)
+{
+    const int Level = EngineArgInteger(L, 1, 1);
+    const int Index = EngineArgInteger(L, 2, 1);
+    const auto Base = StackFrameBase(L, Level);
+    if (!Base || Index <= 0)
+    {
+        EnginePushNilRaw(L);
+        return 1;
+    }
+    auto* Lp = reinterpret_cast<unsigned char*>(L);
+    const auto Slot = Base + static_cast<unsigned long long>(Index - 1) * 16;
+    const auto Top = *reinterpret_cast<unsigned long long*>(Lp + 0x80);
+    memcpy(reinterpret_cast<void*>(Top), reinterpret_cast<void*>(Slot), 16);
+    *reinterpret_cast<unsigned long long*>(Lp + 0x80) = Top + 16;
+    return 1;
+}
+
+static int __cdecl EnvSetStackSlot(lua_State* L)
+{
+    const int Level = EngineArgInteger(L, 1, 1);
+    const int Index = EngineArgInteger(L, 2, 1);
+    auto* Lp = reinterpret_cast<unsigned char*>(L);
+    const auto ArgBase = *reinterpret_cast<unsigned long long*>(Lp + 0x78);
+    const auto ValueSlot = ArgBase + 2 * 16;
+    const auto Frame = StackFrameBase(L, Level);
+    if (Frame && Index > 0)
+    {
+        const auto Dest = Frame + static_cast<unsigned long long>(Index - 1) * 16;
+        memcpy(reinterpret_cast<void*>(Dest), reinterpret_cast<void*>(ValueSlot), 16);
+    }
+    return 0;
+}
+
+static void RegisterEngineEnvironmentV21(lua_State* L)
+{
+    __try
+    {
+        EngineLuaLReg Regs[] = {
+            { "stack_get_slot", &EnvGetStackSlot },
+            { "stack_set_slot", &EnvSetStackSlot },
+            { nullptr, nullptr }
+        };
+        using RegFn = void(__cdecl*)(lua_State*, const char*, const EngineLuaLReg*);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, "exec18", Regs);
+        EnginePushGlobals(L);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, nullptr, Regs);
+        *reinterpret_cast<unsigned long long*>(reinterpret_cast<unsigned char*>(L) + 0x80) -= 16;
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER) {}
+}
+
 static bool TryMinimalDirect(lua_State* MainThread)
 {
     if (!MainThread)
@@ -4940,6 +5039,8 @@ static bool TryMinimalDirect(lua_State* MainThread)
                 RegisterEngineEnvironmentV16(MainThread);
                 RegisterEngineEnvironmentV18(MainThread);
                 RegisterEngineEnvironmentV19(MainThread);
+                RegisterEngineEnvironmentV20(MainThread);
+                RegisterEngineEnvironmentV21(MainThread);
                 EnginePushGlobals(MainThread);
                 RegisterClosureBridge(MainThread);
                 {

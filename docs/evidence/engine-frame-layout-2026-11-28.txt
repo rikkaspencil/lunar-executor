@@ -1,0 +1,12 @@
+CallInfo layout measured from the live client (0.748):
+
+SD_GLOBAL ci=229A52F3740 Lbase=229A5130DA8 Ltop=229A5130DA8 stack=229A5130D38 | +00=0 +08=229A5130D98 +10=229A5130DA8 +18=229A5130EE8 +20=0 +28=FFFFFFFF +30=229A52AADF0 +38=800000000
+
+Derived offsets (validated against the live lua_State):
+  L+0x58   current CallInfo
+  ci+0x08  func slot pointer (base - 0x10)
+  ci+0x10  frame base pointer (equals L+0x78 while this frame is active)
+  ci+0x18  previous CallInfo (caller frame)
+
+Consequence: debug.getstack(level, index) resolves by walking ci+0x18 (level-1 times)
+then reading base = *(ci+0x10) and the slot at base + (index-1)*16.
