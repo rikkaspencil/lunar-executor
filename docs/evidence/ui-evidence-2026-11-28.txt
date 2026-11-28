@@ -1,0 +1,9 @@
+UI evidence refresh (2026-11-28)
+
+Captured the live client window (docs/evidence/ui-shell-fresh-2026-11-28.png, 1160x1087):
+Roblox window only, Madium-style overlay with Editor / Scripts / Settings / Console
+tabs, script editor with 'hello from Madium', console showing engine thread hook lines and
+status bar 'no client queue 0 idle | INSERT or RightCtrl v1.0.0 240 fps'. No desktop,
+taskbar or other windows are in frame.
+
+Uploaded as a release asset on GitHub and GitLab for tag v0.13.51.
