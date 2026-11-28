@@ -23,7 +23,7 @@ Working, with real behaviour: loadstring (own compiler + engine loader), HttpGet
 
 ## Known blockers (all VM-level)
 
-1. Bridge global lookup and write: the bridge binds gettable/settable to the engine index-based accessors at 0x256CF00/0x256DE10, whose ABI is (L, int index, ...) with the value pushed onto L->top. The bridge calls them as (L, tableTValue, keyTValue, resultSlot), so every bridge field read fails and storage cannot work. See docs/evidence/bridge-gettable-abi-2026-11-28.txt. This blocks Drawing, WebSocket and the public closure table.
+1. Bridge global storage: two confirmed causes. (a) The engineenv bridge registrations run before the globals table is made writable, so their writes fail. (b) Even when writable, the globals table rejects table-valued writes while accepting function values, so tables must be stored in a container table instead. See docs/evidence/bridge-storage-findings-2026-11-28.txt. Container storage gets the registry and metatable created; DrawNew still returns a string instead of an object, which is the next debug step. This blocks full Drawing, WebSocket and closure-table exposure.
 2. RemoteEvent outbound send: FireServer from injected threads returns success and never reaches the server, which blocks Myriad's test categories.
 3. Frame reflection (debug.getstack/setstack/getlocal/proto): CallInfo walk exposes base=0 C frames; not resolved.
 

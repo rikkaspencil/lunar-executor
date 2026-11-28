@@ -1,0 +1,24 @@
+Bridge storage findings (0.748 live client, 2026-11-28)
+
+1) Init ordering bug (confirmed):
+   The engineenv registration block runs at task_scheduler line ~4919 and calls
+   RegisterWSBridge / RegisterDrawingBridge BEFORE the globals table readonly byte is
+   cleared (the clear happens later in the same init path). Any bridge write into the
+   globals table during registration therefore fails.
+
+2) Globals reject table-valued writes (confirmed by instrumentation):
+   SetField(globals, name, function) -> put=1
+   SetField(globals, name, table)    -> put=0
+   while the same call against a normal Lua table succeeds. The globals table has a
+   write guard for table values; the raw luaL_register path bypasses it.
+
+3) Container workaround (implemented, partial success):
+   Storing bridge tables in a container table created through luaL_register made the
+   writes succeed:
+     SetGlobal name=__ebdraw_mt  ok=1
+     SetGlobal name=__ebdraw_reg ok=1
+   so the registry and metatable now exist in the container. Remaining issue: with the
+   registry reachable, EngineBridgeDrawing.new returned a string instead of an object
+   table, which is the next thing to debug in DrawNew's return path.
+
+Reverted after the experiment; stable build restored (UNC band unchanged).
