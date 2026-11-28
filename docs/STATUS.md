@@ -29,6 +29,8 @@ Working, with real behaviour: loadstring (own compiler + engine loader), HttpGet
 
 ## Repo state
 
+- public tree audited: no absolute user paths, no username, no private IPs in tracked files; the build directories that had leaked them into the working tree are now excluded by the generator (module/build* pattern widened). tracked HEAD grep for the username returns 0, history has no build_agentA commits.
+
 - main repo: <home>\Documents\<harness>\<workspace>\executor-rebuild
 - public mirror: ...\lunar-executor-public (sanitized, pushed to GitHub and GitLab on every tag)
 - latest tag: v0.13.19
