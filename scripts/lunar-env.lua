@@ -560,3 +560,40 @@ if type(Drawing) == 'table' and type(Drawing.new) == 'function' then
 end
 print('GP27_OK', type(getrawmetatable), type(hookmetamethod), type(cloneref), type(getidentity))
 
+
+
+do
+  local env = getfenv()
+  local rbxBridge = rawget(env, '__rbxbridge_closure_internal')
+  local function bridgeCall(name, ...)
+    if type(rbxBridge) ~= 'table' then return nil end
+    local fn = rbxBridge[name]
+    if type(fn) ~= 'function' then return nil end
+    local ok, a = pcall(fn, ...)
+    if ok then return a end
+    return nil
+  end
+  getrawmetatable = function(obj) local raw = bridgeCall('getrawmetatable', obj) if raw ~= nil then return raw end return getmetatable(obj) end
+  setrawmetatable = function(obj, mt)
+    local raw = getrawmetatable(obj)
+    if type(raw) == 'table' and type(mt) == 'table' then
+      local keys = {}
+      for k in pairs(raw) do keys[#keys + 1] = k end
+      for _, k in ipairs(keys) do pcall(rawset, raw, k, nil) end
+      for k, v in pairs(mt) do pcall(rawset, raw, k, v) end
+      return obj
+    end
+    return obj
+  end
+  hookmetamethod = function(obj, method, hook)
+    if type(obj) ~= 'table' then return nil end
+    local mt = getrawmetatable(obj)
+    if type(mt) ~= 'table' then return nil end
+    local old = mt[method]
+    rawset(mt, method, function(self, ...) return hook(self, old, ...) end)
+    return old
+  end
+  getnamecallmethod = function() local m = bridgeCall('getnamecallmethod') if m ~= nil then return m end return false end
+  print('GP31_OK')
+end
+
