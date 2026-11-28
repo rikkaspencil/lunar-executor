@@ -39,6 +39,8 @@ Unknown means the API does not exist yet, so it is the backlog counter. Not pass
 
 ### UNC, sUNC, Myriad
 
+Latest completed genuine run: 36 of 83 (43 percent), recorded 2026-11-28 after the direct connection walk removed engine job starvation.
+
 | Suite | Status | Blocker |
 | --- | --- | --- |
 | UNC | 3 of 83 (4 percent), 80 failed, 17 missing aliases, 2026-11-28 | full suite now executes; behaviour gaps are the blocker, raw output in docs/evidence/unc-2026-11-28.txt |
