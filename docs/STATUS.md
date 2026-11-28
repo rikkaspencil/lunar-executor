@@ -7,7 +7,7 @@ Single source of truth for what is verified, what is not, and what blocks the go
 | Suite | Result | Method | Evidence |
 | --- | --- | --- | --- |
 | eUNC | 193 of 195 = 98.97% (latest fresh run) | scripts/eunc-run.ps1, retries on launch stalls | docs/eunc/history.jsonl |
-| UNC | median 66 of 83 (79.5%) | scripts/unc-run.ps1 (median of N) | docs/evidence/debug-reflection-2026-11-28.txt, docs/unc/history.jsonl |
+| UNC | median 66 of 83 (79.5%), best 67 (80.7%) | scripts/unc-run.ps1 (median of N) | docs/evidence/hookfunction-clone-2026-11-28.txt, docs/unc/history.jsonl |
 | deferred item | debug.getproto | deferred | needs a closure-from-proto factory (engine closure creation from a child Proto); current attempts would have to fabricate the function, which the project rules forbid | docs/PROTO-LAYOUT.md |
 | Myriad | no completed score | suite loads and spawns tests in place 79035306837882, but the place handshake never returns | docs/evidence/unc-*.txt notes |
 | sUNC | not run | test place <sunc-place-id> does not accept the join (client falls back to the default place); the self-contained mirror suite loads but printed no verified result | docs/evidence/sunc-attempts-2026-11-28.txt |

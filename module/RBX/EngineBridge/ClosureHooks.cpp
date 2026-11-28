@@ -22,6 +22,7 @@ namespace closurebridge
             void* savedCFunc;
             std::uint8_t savedStackSize;
             std::uint8_t upvalueCount;
+            void* cloneClosure;
             TValue upvalues[kMaxUpvalues];
         };
 
@@ -594,6 +595,38 @@ namespace closurebridge
             RestoreClosureRecord(*record);
             ReleaseSRWLockExclusive(&g_closureLock);
             Raise(L, "hookfunction: %s pointer is not writable", targetIsCFlag ? "C function" : "Proto");
+        }
+
+        const TValue* cloneArgument = ArgumentCount(L) >= 3 ? Argument(L, 3) : nullptr;
+        const bool cloneWanted = !targetIsCFlag && targetUpvalues == 0 && cloneArgument &&
+            cloneArgument->tt == TagFunction && cloneArgument->value != 0;
+        if (cloneWanted)
+        {
+            void* cloneClosure = reinterpret_cast<void*>(cloneArgument->value);
+            std::uint8_t cloneIsC = 1;
+            std::uint8_t cloneUpvalues = 1;
+            std::uint8_t cloneStackSize = 0;
+            void* targetEnv = nullptr;
+            std::uint8_t savedMaxStack = 0;
+            if (ReadByte(cloneClosure, Off::ClosureIsC, &cloneIsC) && cloneIsC == 0 &&
+                ReadByte(cloneClosure, Off::ClosureNupvalues, &cloneUpvalues) && cloneUpvalues == 0 &&
+                ReadByte(cloneClosure, Off::ClosureStackSize, &cloneStackSize) &&
+                ReadField(targetClosure, Off::ClosureEnv, &targetEnv, sizeof(void*)) && targetEnv &&
+                WriteField(cloneClosure, Off::ClosureProto, &targetProto, sizeof(void*)) &&
+                WriteField(cloneClosure, Off::ClosureEnv, &targetEnv, sizeof(void*)))
+            {
+                if (ReadByte(targetClosure, Off::ProtoMaxStackSize, &savedMaxStack))
+                    WriteByte(cloneClosure, Off::ProtoMaxStackSize, savedMaxStack);
+                if (savedStackSize > cloneStackSize)
+                    WriteByte(cloneClosure, Off::ClosureStackSize, savedStackSize);
+                record->cloneClosure = cloneClosure;
+                TValue cloneValue{};
+                cloneValue.value = reinterpret_cast<std::uint64_t>(cloneClosure);
+                cloneValue.tt = TagFunction;
+                ReleaseSRWLockExclusive(&g_closureLock);
+                rbxbridge::PushValue(L, cloneValue);
+                return 1;
+            }
         }
 
         record->active = true;

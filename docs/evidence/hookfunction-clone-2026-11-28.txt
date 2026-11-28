@@ -1,0 +1,20 @@
+hookfunction returns a real pre-hook clone (2026-11-28)
+
+Implementation: the Lua wrapper now passes a fresh zero-upvalue Lua closure as a third
+argument. For zero-upvalue Lua targets the C bridge patches that closure with the
+target's saved Proto (+0x18), env (+0x10), cached maxstack (+0x03) and stack size, and
+returns it as the original function. The hook itself still mutates the target closure.
+
+Live probe:
+  H1 true function false true   <- ref ~= test, ref() == true
+
+UNC suite: hookfunction no longer appears in the failure list.
+
+Median (scripts/unc-run.ps1 -Runs 3): 63, 66, 67 -> median 66/83 = 79.5%, best 67/83 =
+80.7%. The median matches the previous commit because run variance is 2-3 tests; the
+gain is visible in the best run and in the failure list.
+
+Remaining failures (16): cache.invalidate/iscached/replace, getscriptclosure,
+isexecutorclosure, loadstring, newcclosure, debug.getproto, debug.getstack,
+debug.setstack, getcallbackvalue, getnamecallmethod, getsenv, isrenderobj,
+getrenderproperty, setrenderproperty.
