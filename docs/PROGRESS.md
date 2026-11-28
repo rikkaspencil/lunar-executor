@@ -29,6 +29,7 @@ Only numbers produced by the suites themselves are recorded. Failed or skipped t
 | 2026-11-28 | 1795829265-1088 | 76 | 14 | 105 | 38.97% | HTTP response-table surface and instance/scripts wrappers added; 22 new passes |
 | 2026-11-28 | 1795829738-5126 | 95 | 14 | 86 | 48.72% | direct caller loadstring path (no factory thread), closure/identity helpers, env/filesystem wrappers |
 | 2026-11-28 | 1795829918-9776 | 115 | 14 | 66 | 58.97% | Drawing bridge wired as callable table, WebSocket bridge connect, debug env aliases |
+| 2026-11-28 | 1795830346-2752 | 122 | 20 | 53 | 62.56% | unlocktable helper lets prelude populate debug/metatable helpers; Drawing callable wiring verified |
 
 Unknown means the API does not exist yet, so it is the backlog counter. Not passed means the API exists but real behaviour did not satisfy the check. Both are counted against the score, exactly as the suite does.
 

@@ -1,0 +1,199 @@
+2026-11-28T01:45:46.362Z,46.362453,e5dc,6,Info [FLog::CreatorOutput] EUNC|HDR|1795830346-2752|total=195|prelude=1|started=1795830346
+2026-11-28T01:45:46.364Z,46.364445,e5dc,6,Info [FLog::CreatorOutput] EUNC|PRELUDE|DONE|shims=6|runid=1795830346-2752
+2026-11-28T01:45:48.474Z,48.474968,e5cc,6,Info [FLog::CreatorOutput] EUNC|SUM|1795830346-2752|total=195|pass=122|not_passed=20|unknown=53|skipped=0|score=62.56
+2026-11-28T01:45:48.474Z,48.474968,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|closures|checkcaller|pass|0.000|Returned a boolean
+2026-11-28T01:45:48.474Z,48.474968,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|filesystem|delfolder|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.474Z,48.474968,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|filesystem|dofile|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.474Z,48.474968,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|filesystem|getfilecontents|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.474Z,48.474968,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|filesystem|delfile|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.474Z,48.474968,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|environment|setfenv|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.474Z,48.474968,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|filesystem|appendfile|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.474Z,48.474968,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|environment|identifyexecutor|pass|0.000|API returned a value
+2026-11-28T01:45:48.474Z,48.474968,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|environment|getsenv|pass|0.000|API returned a value
+2026-11-28T01:45:48.474Z,48.474968,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|filesystem|getfileextension|pass|0.000|API returned a non-nil result
+2026-11-28T01:45:48.474Z,48.474968,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|filesystem|isfile|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.474Z,48.474968,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|filesystem|readfile|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.474Z,48.474968,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|filesystem|roundtrip|pass|0.001|Written bytes were read back unchanged
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|filesystem|getfilesize|pass|0.000|API returned a non-nil result
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|filesystem|makefolder|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|filesystem|listfiles|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|filesystem|loadfile|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|filesystem|isfolder|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|filesystem|setfilecontents|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|environment|getrenv_global|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|environment|getreg|pass|0.000|API returned a value
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|drawing|drawing_text|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|drawing|drawing_thickness|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|drawing|drawing_transparency|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|drawing|drawing_square|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|drawing|drawing_remove|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|drawing|drawing_size|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|drawing|drawing_quad|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|environment|getrenv_environment|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|drawing|drawing_triangle|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|environment|getexecutorname|pass|0.000|API returned a value
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|environment|getgenv|pass|0.000|API returned a value
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|environment|getmenv|pass|0.000|API returned a value
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|drawing|drawing_visible|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|environment|getgc|pass|0.001|API returned a value
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|environment|getexecutorversion|pass|0.000|API returned a value
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|environment|getfenv|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|drawing|drawing_position|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|filesystem|writefile|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|http|http_request|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|instances|getnilinstances|pass|0.000|API returned a value
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|metatables|getnamecallmethod|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|metatables|hookmetamethod|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|instances|getloadedmodules|pass|0.002|API returned a value
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|instances|getinstances|pass|0.001|API returned a value
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|instances|getinstancesbyclass|pass|0.001|API returned a non-nil result
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|instances|getdescendants|pass|0.000|API returned a non-nil result
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|instances|getconnections|pass|0.000|API returned a value
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|metatables|make_readonly|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|metatables|setrawmetatable|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|scripts|loadstring|pass|0.001|API returned a non-nil result
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|websocket|websocket_connect|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|metatables|make_writeable|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|scripts|getscripts|pass|0.001|API returned a value
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|scripts|getloadedmodules|pass|0.001|API returned a value
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|scripts|getrunningscripts|pass|0.001|API returned a value
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|http|getrequest|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|instances|getchildren|pass|0.000|API returned a non-nil result
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|identification|identifyexecutor|pass|0.000|API returned a value
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|http|postrequest|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|http|request|pass|0.000|API returned a non-nil result
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|http|request_body|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|http|httppost_async|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|http|httpget_async|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|http|httppost|pass|0.010|API returned a non-nil result
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|http|httpget|pass|0.055|API returned a non-nil result
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|instances|compareinstances|pass|0.000|API returned a non-nil result
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|http|request_headers|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|http|request_status|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|identification|getexecutorversion|pass|0.000|API returned a value
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|identification|gethwid|pass|0.000|API returned a value
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|http|request_response|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|identification|getexecutorname|pass|0.000|API returned a value
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|identification|getclientid|pass|0.000|API returned a value
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|identification|getdeviceid|pass|0.000|API returned a value
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|drawing|drawing_new|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|environment|getrenv|pass|0.000|API returned a value
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|drawing|drawing_isrenderobj|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|debug|getfenv|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|debug|getgc|pass|0.001|API returned a value
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|drawing|drawing_line|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|debug|getconstantcount|pass|0.000|API returned a non-nil result
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|crypt|base64_encode|pass|0.000|Encoded Base64 correctly
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|crypt|base64_decode|pass|0.000|Decoded Base64 correctly
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|crypt|aes_decrypt|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|crypt|aes_encrypt|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|crypt|derivekey|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|closures|getnamecallmethod|pass|0.000|Function executed successfully
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|closures|setnamecallmethod|pass|0.000|setnamecallmethod executed successfully
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|debug|getconnections|pass|0.000|API returned a value
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|closures|getclosureinfo|pass|0.000|Returned closure information
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|crypt|hash_sha256_vector|pass|0.000|SHA-256 known-answer vector matched
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|crypt|hash|pass|0.000|Hash returned a non-empty string
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|crypt|generatekey|pass|0.000|Generated a non-empty key
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|closures|closureaddress|pass|0.000|Returned a closure address
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|crypt|hmac|pass|0.000|HMAC returned a non-empty string
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|crypt|randomstring|pass|0.000|API returned a non-nil result
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|crypt|random|pass|0.000|API returned a non-nil result
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|closures|iscclosure|pass|0.000|Lua closure identified as non-C closure
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|crypt|decrypt|pass|0.000|Decrypt returned a string
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|closures|cloneclosure|pass|0.000|Clone preserved behavior
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|debug|getregistry|pass|0.000|API returned a value
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|crypt|digest|pass|0.000|API returned a non-nil result
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|closures|restorefunction|pass|0.000|restorefunction accepted a function
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|debug|setfenv|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|debug|setconstant|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|closures|isfunctionhooked|pass|0.000|Returned a boolean
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|closures|isexecutorclosure|pass|0.000|Returned a boolean
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|closures|hookmetamethod|pass|0.000|__index hook changed behavior
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|drawing|drawing_color|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|debug|traceback|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|drawing|drawing_clear|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|closures|islclosure|pass|0.000|Lua closure identified correctly
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|closures|newlclosure|pass|0.000|Wrapped function preserved behavior
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|drawing|drawing_getobjects|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|drawing|drawing_image|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|closures|newcclosure|pass|0.000|Wrapped function preserved behavior
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|drawing|drawing_font|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|debug|getupvaluecount|pass|0.000|API returned a non-nil result
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|closures|checkclosure|pass|0.000|Returned a boolean
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|drawing|drawing_filled|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|drawing|drawing_circle|pass|0.000|API exists and is callable; no safe generic fixture is defined
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|closures|hookfunction|not_passed|0.000|Original function was not returned
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|metatables|getrawmetatable|not_passed|0.000|API returned a non-nil result
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|instances|gethui|not_passed|0.000|API returned a value
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|metatables|setreadonly|not_passed|0.000|API raised: setreadonly: table expected, got string
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|metatables|setnamecallmethod|not_passed|0.000|API returned a non-nil result
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|identification|getscriptname|not_passed|0.000|API returned a value
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|instances|cloneref|not_passed|0.000|API returned a non-nil result
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|closures|replaceclosure|not_passed|0.000|Target function was replaced
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|metatables|isreadonly|not_passed|0.000|API raised: isreadonly: table expected, got string
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|crypt|generatebytes|not_passed|0.000|Generated 16 bytes
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|crypt|encrypt|not_passed|0.000|Encrypt returned a string
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|closures|clonefunction|not_passed|0.000|Clone shares original reference
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|environment|gethui|not_passed|0.000|API returned a value
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|scripts|getscriptpath|not_passed|0.000|API returned a value
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|debug|getinfo|not_passed|0.000|API raised: invalid argument #1 to 'info' (function or level expected)
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|debug|getupvalue|not_passed|0.000|API returned a non-nil result
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|debug|getconstant|not_passed|0.000|API returned a non-nil result
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|debug|getupvalues|not_passed|0.000|API returned a non-nil result
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|debug|getconstants|not_passed|0.000|API returned a non-nil result
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|debug|setupvalue|not_passed|0.000|API returned a non-nil result
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|websocket|websocket_headers|unknown|0.000|API unavailable: websocket_headers
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|metatables|metatable_newindex|unknown|0.000|API unavailable: metatable_newindex
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|metatables|metatable_eq|unknown|0.000|API unavailable: metatable_eq
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|metatables|metatable_call|unknown|0.000|API unavailable: metatable_call
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|websocket|websocket_onopen|unknown|0.000|API unavailable: websocket_onopen
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|metatables|metatable_index|unknown|0.000|API unavailable: metatable_index
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|websocket|websocket_onmessage|unknown|0.000|API unavailable: websocket_onmessage
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|websocket|websocket_onclose|unknown|0.000|API unavailable: websocket_onclose
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|websocket|websocket_connection_state|unknown|0.000|API unavailable: websocket_connection_state
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|metatables|metatable_tostring|unknown|0.000|API unavailable: metatable_tostring
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|websocket|websocket_binary|unknown|0.000|API unavailable: websocket_binary
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|scripts|getscriptbytecode|unknown|0.000|API unavailable: getscriptbytecode
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|metatables|setreadonly_true|unknown|0.000|API unavailable: setreadonly_true
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|metatables|setreadonly_false|unknown|0.000|API unavailable: setreadonly_false
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|websocket|websocket_close|unknown|0.000|API unavailable: websocket_close
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|scripts|getscriptclosure|unknown|0.000|API unavailable: getscriptclosure
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|scripts|getscripthash|unknown|0.000|API unavailable: getscripthash
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|scripts|getscriptfunction|unknown|0.000|API unavailable: getscriptfunction
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|scripts|getscriptthread|unknown|0.000|API unavailable: getscriptthread
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|scripts|getcallingscript|unknown|0.000|API unavailable: getcallingscript
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|crypt|base64_decode_binary|unknown|0.000|API unavailable: crypt.base64decode
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|instances|sethiddenproperty|unknown|0.000|API unavailable: sethiddenproperty
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|debug|getscriptclosure|unknown|0.000|API unavailable: getscriptclosure
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|debug|getscriptfunction|unknown|0.000|API unavailable: getscriptfunction
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|debug|getstack|unknown|0.000|API unavailable: debug.getstack
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|debug|getprotosinfo|unknown|0.000|API unavailable: debug.getprotosinfo
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|debug|getproto|unknown|0.000|API unavailable: debug.getproto
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|debug|getprotos|unknown|0.000|API unavailable: debug.getprotos
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|filesystem|getasset|unknown|0.000|API unavailable: getcustomasset
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|debug|getstacksize|unknown|0.000|API unavailable: debug.getstacksize
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|environment|getgenv_persistence|unknown|0.000|API unavailable: getgenv_persistence
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|debug|setupvalues|unknown|0.000|API unavailable: debug.setupvalues
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|websocket|websocket_ping|unknown|0.000|API unavailable: websocket_ping
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|debug|setstack|unknown|0.000|API unavailable: debug.setstack
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|environment|getgenv_isolation|unknown|0.000|API unavailable: getgenv_isolation
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|debug|setlocal|unknown|0.000|API unavailable: debug.setlocal
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|metatables|getrawmetatable_protection|unknown|0.000|API unavailable: getrawmetatable_protection
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|filesystem|getcustomasset|unknown|0.000|API unavailable: getcustomasset
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|crypt|verify_signature|unknown|0.000|API unavailable: crypt.verify_signature
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|instances|getproperties|unknown|0.000|API unavailable: getproperties
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|instances|gethiddenproperty|unknown|0.000|API unavailable: gethiddenproperty
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|instances|getrenderproperty|unknown|0.000|API unavailable: getrenderproperty
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|instances|isnetworkowner|unknown|0.000|API unavailable: isnetworkowner
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|instances|getroot|unknown|0.000|API unavailable: getroot
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|debug|getlocal|unknown|0.000|API unavailable: debug.getlocal
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|closures|trampolinecall|unknown|0.000|API unavailable: trampoline_call
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|crypt|base64_encode_binary|unknown|0.000|API unavailable: crypt.base64encode
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|crypt|verify|unknown|0.000|API unavailable: crypt.verify
+2026-11-28T01:45:48.475Z,48.475971,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|input|virtualinputmanager|unknown|0.000|Module loading failed: engine:3676: attempt to index nil with 'Parent'
+2026-11-28T01:45:48.477Z,48.477974,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|crypt|sign|unknown|0.000|API unavailable: crypt.sign
+2026-11-28T01:45:48.477Z,48.477974,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|crypt|rsa_decrypt|unknown|0.000|API unavailable: crypt.rsa_decrypt
+2026-11-28T01:45:48.477Z,48.477974,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|crypt|rsa_encrypt|unknown|0.000|API unavailable: crypt.rsa_encrypt
+2026-11-28T01:45:48.477Z,48.477974,e5cc,6,Info [FLog::CreatorOutput] EUNC|T|1795830346-2752|websocket|websocket_send|unknown|0.000|API unavailable: websocket_send
+2026-11-28T01:45:48.477Z,48.477974,e5cc,6,Info [FLog::CreatorOutput] EUNC|DONE|1795830346-2752|2.11

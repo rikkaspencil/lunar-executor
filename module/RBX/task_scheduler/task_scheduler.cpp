@@ -4366,6 +4366,109 @@ static void RegisterEngineEnvironmentV11(lua_State* L)
     }
 }
 
+static int __cdecl EnvUpvalueCount(lua_State* L)
+{
+    const auto Closure = EngineArgClosure(L, 1);
+    int Count = 0;
+    if (Closure)
+    {
+        const unsigned char IsC = *reinterpret_cast<unsigned char*>(Closure + 0x06);
+        if (IsC)
+            Count = *reinterpret_cast<unsigned char*>(Closure + 0x04);
+        else
+        {
+            const auto Proto = *reinterpret_cast<unsigned long long*>(Closure + 0x18);
+            if (Proto)
+                Count = *reinterpret_cast<unsigned char*>(Proto + 0x07);
+        }
+    }
+    EnginePushInt(L, Count);
+    return 1;
+}
+
+static int __cdecl EnvConstantCount(lua_State* L)
+{
+    const auto Closure = EngineArgClosure(L, 1);
+    int Count = 0;
+    if (Closure)
+    {
+        const unsigned char IsC = *reinterpret_cast<unsigned char*>(Closure + 0x06);
+        if (!IsC)
+        {
+            const auto Proto = *reinterpret_cast<unsigned long long*>(Closure + 0x18);
+            if (Proto)
+                Count = *reinterpret_cast<int*>(Proto + 0xB8);
+        }
+    }
+    EnginePushInt(L, Count);
+    return 1;
+}
+
+static void RegisterEngineEnvironmentV12(lua_State* L)
+{
+    __try
+    {
+        EngineLuaLReg Regs[] = {
+            { "getupvaluecount", &EnvUpvalueCount },
+            { "getconstantcount", &EnvConstantCount },
+            { nullptr, nullptr }
+        };
+        using RegFn = void(__cdecl*)(lua_State*, const char*, const EngineLuaLReg*);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, "exec9", Regs);
+        EnginePushGlobals(L);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, nullptr, Regs);
+        *reinterpret_cast<unsigned long long*>(reinterpret_cast<unsigned char*>(L) + 0x80) -= 16;
+        LOGF("TaskScheduler", "engine: debug count helpers registered");
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER)
+    {
+        LOGF("TaskScheduler", "engine: v12 registration threw 0x%lX", GetExceptionCode());
+    }
+}
+
+static int __cdecl EnvUnlockTable(lua_State* L)
+{
+    __try
+    {
+        auto* Lp = reinterpret_cast<unsigned char*>(L);
+        const auto Base = *reinterpret_cast<unsigned long long*>(Lp + 0x78);
+        if (Base)
+        {
+            const auto Slot = Base;
+            const unsigned int Tag = *reinterpret_cast<unsigned int*>(Slot + 0x0C);
+            if (Tag == 6)
+            {
+                const auto Table = *reinterpret_cast<unsigned long long*>(Slot);
+                if (Table)
+                    *reinterpret_cast<unsigned char*>(Table + 0x05) = 0;
+            }
+        }
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER) {}
+    return 0;
+}
+
+static void RegisterEngineEnvironmentV13(lua_State* L)
+{
+    __try
+    {
+        EngineLuaLReg Regs[] = {
+            { "unlocktable", &EnvUnlockTable },
+            { nullptr, nullptr }
+        };
+        using RegFn = void(__cdecl*)(lua_State*, const char*, const EngineLuaLReg*);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, "exec10", Regs);
+        EnginePushGlobals(L);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, nullptr, Regs);
+        *reinterpret_cast<unsigned long long*>(reinterpret_cast<unsigned char*>(L) + 0x80) -= 16;
+        LOGF("TaskScheduler", "engine: unlocktable registered");
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER)
+    {
+        LOGF("TaskScheduler", "engine: v13 registration threw 0x%lX", GetExceptionCode());
+    }
+}
+
 static bool TryMinimalDirect(lua_State* MainThread)
 {
     if (!MainThread)
@@ -4488,6 +4591,8 @@ static bool TryMinimalDirect(lua_State* MainThread)
                 RegisterEngineEnvironmentV9(MainThread);
                 RegisterEngineEnvironmentV10(MainThread);
                 RegisterEngineEnvironmentV11(MainThread);
+                RegisterEngineEnvironmentV12(MainThread);
+                RegisterEngineEnvironmentV13(MainThread);
                 EnginePushGlobals(MainThread);
                 RegisterClosureBridge(MainThread);
                 {
