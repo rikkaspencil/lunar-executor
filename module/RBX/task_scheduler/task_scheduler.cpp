@@ -1250,7 +1250,7 @@ static bool RunOnEngineThread(lua_State* Parent, const std::string& Source)
     }
     auto* Mask = reinterpret_cast<unsigned long long*>(Ctx + 0x48);
     *Mask = ~0ull;
-    *reinterpret_cast<unsigned int*>(Ctx + 0x30) = 8;
+    *reinterpret_cast<unsigned int*>(Ctx + 0x30) = 2;
     unsigned long long ChainA = *reinterpret_cast<unsigned long long*>(Ctx + 0x18);
     unsigned long long ChainB = ChainA ? *reinterpret_cast<unsigned long long*>(ChainA + 0x08) : 0;
     unsigned long long ChainG = ChainB ? *reinterpret_cast<unsigned long long*>(ChainB + 0x100) : 0;
@@ -2172,7 +2172,7 @@ static void CraftThreadUserdata(lua_State* L)
                  static_cast<unsigned long long>(Existing), static_cast<unsigned long long>(Shared::MaxCapabilities));
             return;
         }
-        int Id = 8;
+        int Id = 2;
         const auto Caps = Roblox::GetCapabilities(&Id);
         void* Mem = std::calloc(1, 0x80);
         if (!Mem)
@@ -2662,7 +2662,7 @@ static void __fastcall ThreadSecurityHook(lua_State* Parent, lua_State* Child)
             {
                 auto* Identity = reinterpret_cast<unsigned long long*>(Ud + 0x30);
                 auto* Caps = reinterpret_cast<unsigned long long*>(Ud + 0x48);
-                *Identity = 8;
+                *Identity = 2;
                 *Caps = ~0ull;
                 LOGF("TaskScheduler", "engine: thread hook userdata=0x%llX caps=0x%llX", Ud, *Caps);
             }
@@ -3360,7 +3360,7 @@ static int __cdecl EnvSetIdentity(lua_State* L)
         auto* Lp = reinterpret_cast<unsigned char*>(L);
         const auto Ctx = *reinterpret_cast<unsigned long long*>(Lp + 0x48);
         if (Ctx)
-            *reinterpret_cast<unsigned int*>(Ctx + 0x30) = 8;
+            *reinterpret_cast<unsigned int*>(Ctx + 0x30) = 2;
     }
     __except (EXCEPTION_EXECUTE_HANDLER) {}
     return 0;
