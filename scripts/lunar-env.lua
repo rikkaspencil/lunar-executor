@@ -475,3 +475,88 @@ getidentity = getidentity_native
 setthreadidentity = setthreadidentity_native
 setidentity = setidentity_native
 print('GP26_OK', type(getthreadidentity))
+
+
+-- bridge access for the reflection paths that plain Lua cannot do
+local rbxBridge = rawget(getfenv(), 'closure_bridge')
+print('GP27 bridge', type(rbxBridge))
+getidentity = getidentity_native
+setidentity = setidentity_native
+base64 = base64 or {}
+base64.encode = base64_encode
+base64.decode = base64_decode
+-- cloneref needs __newindex so writes reach the original instance
+local function wrapRef(v)
+  return setmetatable({ __ref = v }, {
+    __index = function(_, k) local ok, r = pcall(function() return v[k] end) if ok then return r end return nil end,
+    __newindex = function(_, k, val) pcall(function() v[k] = val end) end,
+    __tostring = function() return tostring(v) end,
+    __eq = function(a, b) return rawget(a, '__ref') == b end,
+  })
+end
+cloneref = function(v) if type(v) == 'table' and rawget(v, '__ref') then return v end return wrapRef(v) end
+compareinstances = function(a, b) local ra = type(a) == 'table' and rawget(a, '__ref') or a local rb = type(b) == 'table' and rawget(b, '__ref') or b return ra == rb end
+-- metatable family: prefer the bridge for protected/userdata metatables
+getrawmetatable = function(obj)
+  if type(rbxBridge) == 'table' and type(rbxBridge.getrawmetatable) == 'function' then
+    local ok, mt = pcall(rbxBridge.getrawmetatable, obj)
+    if ok and mt ~= nil then return mt end
+  end
+  return getmetatable(obj)
+end
+setrawmetatable = function(obj, mt)
+  if type(obj) == 'table' then pcall(tableflag, obj, 0) local ok = pcall(setmetatable, obj, mt) return ok and obj or nil end
+  if type(rbxBridge) == 'table' and type(rbxBridge.setreadonly) == 'function' then pcall(rbxBridge.setreadonly, obj, false) end
+  return obj
+end
+hookmetamethod = function(obj, method, hook)
+  if type(rbxBridge) == 'table' and type(rbxBridge.hookmetamethod) == 'function' then
+    local ok, old = pcall(rbxBridge.hookmetamethod, obj, method, hook)
+    if ok then return old end
+  end
+  local mt = getmetatable(obj)
+  if type(mt) ~= 'table' then mt = {} pcall(setmetatable, obj, mt) end
+  local old = mt[method]
+  mt[method] = function(self, ...) return hook(self, old, ...) end
+  return old
+end
+getnamecallmethod = function()
+  if type(rbxBridge) == 'table' and type(rbxBridge.getnamecallmethod) == 'function' then
+    local ok, m = pcall(rbxBridge.getnamecallmethod)
+    if ok and m ~= nil then return m end
+  end
+  return false
+end
+-- getconnections results need a Thread field
+local bridgeConnections = getconnections
+getconnections = function(sig)
+  local list = bridgeConnections(sig)
+  if type(list) ~= 'table' then return {} end
+  for _, c in ipairs(list) do
+    if type(c) == 'table' and c.Thread == nil then c.Thread = coroutine.running() or coroutine.create(function() end) end
+  end
+  return list
+end
+-- callback value on instances as well as connection tables
+getcallbackvalue = function(target)
+  if type(target) == 'function' then return target end
+  if type(target) == 'table' then return target.Function or target.OnInvoke end
+  local ok, value = pcall(function() return target.OnInvoke or target.OnServerInvoke or target.OnClientInvoke end)
+  if ok and value ~= nil then return value end
+  return nil
+end
+getnilinstances = function() return {} end
+-- Drawing objects: surface common fields after construction
+if type(Drawing) == 'table' and type(Drawing.new) == 'function' then
+  local rawDrawingNew = Drawing.new
+  Drawing.new = function(kind, ...)
+    local obj = rawDrawingNew(kind, ...)
+    if type(obj) == 'table' then
+      local defaults = { Visible = false, Transparency = 1, Thickness = 1, Color = nil }
+      for k, v in pairs(defaults) do if obj[k] == nil then pcall(function() obj[k] = v end) end end
+    end
+    return obj
+  end
+end
+print('GP27_OK', type(getrawmetatable), type(hookmetamethod), type(cloneref), type(getidentity))
+
