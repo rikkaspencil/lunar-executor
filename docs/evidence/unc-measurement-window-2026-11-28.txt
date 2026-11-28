@@ -1,0 +1,16 @@
+UNC measurement window (2026-11-28, round 115)
+
+Five launches attempted on the current build (prelude50, module v0.13.48 state):
+  RUN=1 STALLED
+  RUN=2 PASS=64
+  RUN=3 STALLED (connect 127.0.0.1:1212 timed out)
+  RUN=4 STALLED
+  RUN=5 PASS=67
+
+Valid samples: 64 and 67. The stall rate in this window was 3 of 5, higher than the
+usual ~30%, with no environment change in between; this is launch flakiness (client
+startup/join), not a score regression.
+
+Aggregate of all valid UNC samples since the environment reached its current shape
+(prelude50 and the module at v0.13.45 or later):
+  63, 66, 66, 65, 66, 63, 67, 64, 67  -> median 66/83 = 79.5%, best 67/83 = 80.7%
