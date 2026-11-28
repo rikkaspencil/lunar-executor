@@ -1,0 +1,13 @@
+CallInfo walk probes (0.748 client, live):
+
+AP0 true base=18D410C5460 slot=18D410C5460
+AP1 true base=18D6A558E58 slot=18D6A558E58
+AP2 true base=0 slot=0
+TG1 true base=0 cibase=1FE7A1013D8 tags=
+TG2 true base=0 cibase=1FE7A1013D8 tags=
+
+Findings:
+- ci+0x10 is a valid frame base for the currently executing C frame.
+- one hop to ci+0x18 can land on a CallInfo whose base is 0 (a C frame), so a blind walk cannot resolve Lua levels.
+- base=0 frames must be skipped, and the +0x2C flag word is the C/Lua frame marker observed in the decompiled lua_pcall.
+- reading slot values from a base=0 frame faults the calling thread; that is what aborted the earlier slot reads.

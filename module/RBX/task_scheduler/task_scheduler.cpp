@@ -4851,11 +4851,20 @@ static unsigned long long StackFrameBase(lua_State* L, int level)
 {
     auto* Lp = reinterpret_cast<unsigned char*>(L);
     auto Ci = *reinterpret_cast<unsigned long long*>(Lp + 0x58);
-    for (int i = 0; i < level && Ci; ++i)
+    int Seen = 0;
+    for (int Guard = 0; Guard < 64 && Ci; ++Guard)
+    {
         Ci = *reinterpret_cast<unsigned long long*>(Ci + 0x18);
-    if (!Ci)
-        return 0;
-    return *reinterpret_cast<unsigned long long*>(Ci + 0x10);
+        if (!Ci)
+            return 0;
+        const auto Base = *reinterpret_cast<unsigned long long*>(Ci + 0x10);
+        if (!Base)
+            continue;
+        ++Seen;
+        if (Seen >= level)
+            return Base;
+    }
+    return 0;
 }
 
 static int __cdecl EnvGetStackSlot(lua_State* L)
@@ -4868,11 +4877,11 @@ static int __cdecl EnvGetStackSlot(lua_State* L)
         EnginePushNilRaw(L);
         return 1;
     }
+    EnginePushString(L, "");
     auto* Lp = reinterpret_cast<unsigned char*>(L);
     const auto Slot = Base + static_cast<unsigned long long>(Index - 1) * 16;
     const auto Top = *reinterpret_cast<unsigned long long*>(Lp + 0x80);
-    memcpy(reinterpret_cast<void*>(Top), reinterpret_cast<void*>(Slot), 16);
-    *reinterpret_cast<unsigned long long*>(Lp + 0x80) = Top + 16;
+    memcpy(reinterpret_cast<void*>(Top - 16), reinterpret_cast<void*>(Slot), 16);
     return 1;
 }
 
@@ -4903,6 +4912,65 @@ static void RegisterEngineEnvironmentV21(lua_State* L)
         };
         using RegFn = void(__cdecl*)(lua_State*, const char*, const EngineLuaLReg*);
         reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, "exec18", Regs);
+        EnginePushGlobals(L);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, nullptr, Regs);
+        *reinterpret_cast<unsigned long long*>(reinterpret_cast<unsigned char*>(L) + 0x80) -= 16;
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER) {}
+}
+
+static int __cdecl EnvStackAddr(lua_State* L)
+{
+    const int Level = EngineArgInteger(L, 1, 1);
+    const auto Base = StackFrameBase(L, Level);
+    char Out[128] = {};
+    snprintf(Out, sizeof(Out), "base=%llX slot=%llX", Base, Base ? Base + 0 : 0ull);
+    EnginePushString(L, Out);
+    return 1;
+}
+
+static void RegisterEngineEnvironmentV22(lua_State* L)
+{
+    __try
+    {
+        EngineLuaLReg Regs[] = {
+            { "stack_addr", &EnvStackAddr },
+            { nullptr, nullptr }
+        };
+        using RegFn = void(__cdecl*)(lua_State*, const char*, const EngineLuaLReg*);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, "exec19", Regs);
+        EnginePushGlobals(L);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, nullptr, Regs);
+        *reinterpret_cast<unsigned long long*>(reinterpret_cast<unsigned char*>(L) + 0x80) -= 16;
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER) {}
+}
+
+static int __cdecl EnvStackTags(lua_State* L)
+{
+    const int Level = EngineArgInteger(L, 1, 1);
+    const auto Base = StackFrameBase(L, Level);
+    auto* Lp = reinterpret_cast<unsigned char*>(L);
+    const auto Ci = *reinterpret_cast<unsigned long long*>(Lp + 0x58);
+    const auto CiBase = Ci ? *reinterpret_cast<unsigned long long*>(Ci + 0x10) : 0ull;
+    char Out[256] = {};
+    int Used = snprintf(Out, sizeof(Out), "base=%llX cibase=%llX tags=", Base, CiBase);
+    for (int i = 0; i < 2 && Base && Used < 200; ++i)
+        Used += snprintf(Out + Used, sizeof(Out) - Used, "%X,", *reinterpret_cast<unsigned int*>(Base + i * 16 + 0x0C));
+    EnginePushString(L, Out);
+    return 1;
+}
+
+static void RegisterEngineEnvironmentV23(lua_State* L)
+{
+    __try
+    {
+        EngineLuaLReg Regs[] = {
+            { "stack_tags", &EnvStackTags },
+            { nullptr, nullptr }
+        };
+        using RegFn = void(__cdecl*)(lua_State*, const char*, const EngineLuaLReg*);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, "exec20", Regs);
         EnginePushGlobals(L);
         reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, nullptr, Regs);
         *reinterpret_cast<unsigned long long*>(reinterpret_cast<unsigned char*>(L) + 0x80) -= 16;
@@ -5041,6 +5109,8 @@ static bool TryMinimalDirect(lua_State* MainThread)
                 RegisterEngineEnvironmentV19(MainThread);
                 RegisterEngineEnvironmentV20(MainThread);
                 RegisterEngineEnvironmentV21(MainThread);
+                RegisterEngineEnvironmentV22(MainThread);
+                RegisterEngineEnvironmentV23(MainThread);
                 EnginePushGlobals(MainThread);
                 RegisterClosureBridge(MainThread);
                 {
