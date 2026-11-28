@@ -46,6 +46,35 @@ std::string Execution::CompileScript(std::string Source)
 	return Luau::compile(Source, Options, {}, &BytecodeEncoding);
 }
 
+// The engine refuses Instance parenting when the caller's capability word (reached from
+// L->security, +0x18 context, +0x08 block) is missing the required bits (bit 19 among
+// them). Deferred task threads are engine-owned and do not carry our mask, so OR the
+// parenting bits into the shared security context before queueing the chunk.
+static void GrantParentingCapabilities(lua_State* L)
+{
+	__try
+	{
+		auto* Lp = reinterpret_cast<unsigned char*>(L);
+		const auto Security = *reinterpret_cast<unsigned long long*>(Lp + 0x48);
+		if (!Security)
+			return;
+		const auto Context = *reinterpret_cast<unsigned long long*>(Security + 0x18);
+		if (!Context)
+			return;
+		const auto Block = *reinterpret_cast<unsigned long long*>(Context + 0x08);
+		if (!Block)
+			return;
+		auto* ContextBytes = reinterpret_cast<unsigned char*>(Context);
+		auto* BlockBytes = reinterpret_cast<unsigned char*>(Block);
+		const unsigned long long ParentingBits = 0x80000ull | 0x2000ull | 0x100000ull;
+		*reinterpret_cast<unsigned long long*>(ContextBytes + 0x28) |= ParentingBits;
+		*reinterpret_cast<unsigned long long*>(BlockBytes + 0x28) |= ParentingBits;
+	}
+	__except (EXCEPTION_EXECUTE_HANDLER)
+	{
+	}
+}
+
 void Execution::ExecuteScript(lua_State* L, std::string Script)
 {
 	if (!L || Script.empty())
@@ -59,6 +88,7 @@ void Execution::ExecuteScript(lua_State* L, std::string Script)
 	// before every run so game:HttpGet & co always resolve for our scripts)
 	Shared::ExecutorThreads.insert(ExecutionThread);
 	initialize_hooks(L);
+	GrantParentingCapabilities(ExecutionThread);
 
 	luaL_sandboxthread(ExecutionThread);
 	task_scheduler::SetThreadCapabilities(ExecutionThread, 8, MaxCapabilities);

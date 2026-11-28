@@ -8,11 +8,20 @@ From-scratch Roblox executor research: injected module, vendored Luau compiler, 
 - scripts execute in the engine VM; real property writes, LocalPlayer and character movement verified live
 - engine RE notes under docs/ (paths sanitized to placeholders)
 
+## Branches
+
+- 0.1.0alpha: development only
+- 0.1.0beta: in-house testing builds
+- 0.1.0stable: public product releases
+
+The in-game overlay is experimental and slated for removal from the product; the product UI is the external launcher. Branch and release rules: docs/BRANCHES.md and docs/RELEASE-POLICY.md.
+
 ## Layout
 
 - module/ injected DLL
 - iso/ isolated Luau VM
 - workbench/ Rust CLI
+- launcher/ external product UI
 - scripts/ helpers
 
 ## Scope
