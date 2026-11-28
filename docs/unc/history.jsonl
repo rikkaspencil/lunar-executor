@@ -1,1 +1,2 @@
 {"ts":"2026-11-28T02:50:19Z","suite":"UNC","total":83,"pass":36,"score":43,"note":"first completed UNC run; getconnections direct walk removed engine-job starvation, async websocket connect"}
+{"ts":"2026-11-28T04:12:49Z","suite":"UNC","total":83,"pass":35,"fail":48,"score":42,"note":"full deferred run after Lua fire/metatable/identity fixes; suite reaches its own summary"}
