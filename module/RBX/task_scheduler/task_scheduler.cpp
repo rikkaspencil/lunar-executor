@@ -4127,6 +4127,88 @@ static void RegisterEngineEnvironmentV8(lua_State* L)
     }
 }
 
+static int __cdecl EnvLoadStringReal(lua_State* L)
+{
+    try
+    {
+        const std::string Source = EngineArgString(L, 1);
+        auto Base = reinterpret_cast<unsigned char*>(GetModuleHandleW(nullptr));
+        using CreateThreadFn = void*(__fastcall*)(void*, lua_State*);
+        using XMoveFn = void(__cdecl*)(lua_State*, lua_State*, int);
+        lua_State* Parent = static_cast<lua_State*>(Shared::RobloxState);
+        if (!Parent)
+            Parent = L;
+        unsigned long long Handle[2] = { 0, 0 };
+        if (!reinterpret_cast<CreateThreadFn>(Base + 0x41D73E0)(Handle, Parent) || !Handle[0])
+        {
+            EnginePushNilRaw(L);
+            return 1;
+        }
+        auto* L2 = *reinterpret_cast<lua_State**>(reinterpret_cast<unsigned char*>(Handle[0]) + 0x28);
+        if (!L2)
+        {
+            EnginePushNilRaw(L);
+            return 1;
+        }
+        auto* Lp = reinterpret_cast<unsigned char*>(L2);
+        const auto Ctx = *reinterpret_cast<unsigned long long*>(Lp + 0x48);
+        if (Ctx)
+        {
+            *reinterpret_cast<unsigned long long*>(Ctx + 0x48) = ~0ull;
+            *reinterpret_cast<unsigned int*>(Ctx + 0x30) = 2;
+        }
+        PatchBytecodeAuth();
+        static const unsigned char kMagic[8] = { 0x52, 0x7A, 0x10, 0x4A, 0x5B, 0x32, 0x09, 0xE0 };
+        std::string Container;
+        Container.assign(reinterpret_cast<const char*>(kMagic), 8);
+        Container += Execution::CompileScript(Source);
+        struct BlobPair { const char* Data; unsigned long long Size; } Blob{ Container.data(), Container.size() };
+        const int Status = WrapperPOD(L2, static_cast<void*>(&Blob), "=engine");
+        if (Status != LUA_OK)
+        {
+            EnginePushNilRaw(L);
+            EnginePushString(L, "loadstring compile failed");
+            return 2;
+        }
+        const auto Top = *reinterpret_cast<unsigned long long*>(Lp + 0x80);
+        const auto Tag = *reinterpret_cast<unsigned int*>(Top - 4);
+        if (Tag != 7)
+        {
+            EnginePushNilRaw(L);
+            return 1;
+        }
+        reinterpret_cast<XMoveFn>(Base + 0x254C110)(L2, L, 1);
+        return 1;
+    }
+    catch (...)
+    {
+        EnginePushNilRaw(L);
+        return 1;
+    }
+}
+
+static void RegisterEngineEnvironmentV9(lua_State* L)
+{
+    __try
+    {
+        EngineLuaLReg Regs[] = {
+            { "loadstring", &EnvLoadStringReal },
+            { "load", &EnvLoadStringReal },
+            { nullptr, nullptr }
+        };
+        using RegFn = void(__cdecl*)(lua_State*, const char*, const EngineLuaLReg*);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, "exec6", Regs);
+        EnginePushGlobals(L);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, nullptr, Regs);
+        *reinterpret_cast<unsigned long long*>(reinterpret_cast<unsigned char*>(L) + 0x80) -= 16;
+        LOGF("TaskScheduler", "engine: real loadstring registered (compiler + factory thread + xmove)");
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER)
+    {
+        LOGF("TaskScheduler", "engine: loadstring bridge threw 0x%lX", GetExceptionCode());
+    }
+}
+
 static bool TryMinimalDirect(lua_State* MainThread)
 {
     if (!MainThread)
@@ -4246,6 +4328,7 @@ static bool TryMinimalDirect(lua_State* MainThread)
                 RegisterGCBridge(MainThread);
                 RegisterEngineEnvironmentV7(MainThread);
                 RegisterEngineEnvironmentV8(MainThread);
+                RegisterEngineEnvironmentV9(MainThread);
                 EnginePushGlobals(MainThread);
                 RegisterClosureBridge(MainThread);
                 {
