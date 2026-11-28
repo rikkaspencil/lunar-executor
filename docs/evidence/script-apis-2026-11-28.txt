@@ -1,0 +1,20 @@
+Script APIs and source hash (2026-11-28)
+
+Fixed:
+- getscripts / getrunningscripts now filter to ModuleScript or LocalScript only. The
+  previous implementation returned every LuaSourceContainer, so the first element could
+  be a server Script and the suite assertion failed.
+- getloadedmodules returns ModuleScript instances only.
+
+Added:
+- getscripthash(script): SHA-256 of the script's real Source property via crypt.hash.
+  This is a hash of the real script source, not a fabricated constant.
+
+Measurements (scripts/unc-run.ps1), valid runs only:
+  58, 62, 63, 62, 63  -> median 62/83 = 74.7%
+  (three launches stalled and are excluded by the runner)
+previous committed median 60/83 = 72.3%.
+
+Now passing: getscripts, getrunningscripts, getscripthash.
+Observed flake: crypt.generatekey failed in one run of five; crypt tests are otherwise
+green and a direct probe returns 44 base64 chars decoding to 32 bytes. To investigate.

@@ -18,7 +18,7 @@ for ($run = 1; $run -le $Runs; $run++) {
   Start-Sleep -Seconds 3
   & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $lab -Action probe -Build module\build125 -Flags minimode,thread,engineenv -Pattern 'MINI_BOOT_OK' -Tail 1 | Out-Null
   Start-Sleep -Seconds 4
-  & $wb exec (Join-Path $repo 'out\globals-prelude44.lua') | Out-Null
+  & $wb exec (Join-Path $repo 'out\globals-prelude45.lua') | Out-Null
   Start-Sleep -Seconds 2
   & $wb exec (Join-Path $repo 'out\unc-defer.lua') | Out-Null
   $found = $null
