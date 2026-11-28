@@ -22,3 +22,16 @@ Bridge storage findings (0.748 live client, 2026-11-28)
    table, which is the next thing to debug in DrawNew's return path.
 
 Reverted after the experiment; stable build restored (UNC band unchanged).
+
+4) Clean reapply of (1) and (3) without instrumentation (round 92):
+   - globals cleared before engineenv registration
+   - bridge tables stored in __lunar_bridge_surface container
+
+   Probe result:
+     D4A table function table function     <- Drawing and EngineBridgeDrawing exist with .new
+     D4B true string nil                   <- EngineBridgeDrawing.new('Square') returns a STRING, not a table
+
+   So storage now works far enough that DrawNew executes past registry and metatable
+   checks, but its return value is a string. The next debug target is DrawNew's return
+   path / PushValueCopy of the constructed object table (TValue copy or stack reuse).
+   Reverted to the stable build after the probe.
