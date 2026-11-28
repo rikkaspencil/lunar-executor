@@ -3,6 +3,7 @@
 #include "madium_shell.hpp"
 
 #include <imgui/imgui.h>
+#include <imgui/imgui_internal.h>
 #include <imgui/addons/TextEditor.h>
 
 #include <windows.h>
@@ -14,6 +15,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <ctime>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -81,6 +83,7 @@ namespace module::core::graphics::ui::madium
             std::string label;  // path relative to the workspace root
             std::string path;   // absolute path used to read the file
             unsigned long long size = 0;
+            std::string modified; // local "YYYY-MM-DD HH:MM" or "unknown"
         };
 
         struct shell_state_t
@@ -108,6 +111,26 @@ namespace module::core::graphics::ui::madium
             std::string pending_source;
             std::string pending_origin;
             bool confirm_requested = false;
+
+            // Persisted window geometry. restore_geometry is consumed by the first
+            // draw_frame(); geometry_dirty_frames debounces the write-back while a
+            // drag/resize is still in progress.
+            bool restore_geometry = false;
+            int geometry_dirty_frames = 0;
+
+            // Layout settings mirrored from ui_settings (sliders write them back).
+            float console_ratio = 0.2f;
+            int font_size = 13;
+
+            // Last 50 queued script sources, walked with Up/Down in the editor.
+            std::vector<std::string> history;
+            int history_cursor = 0;
+            std::string history_draft;
+
+            // Scripts header Autoexec toggle and its one-shot guard.
+            bool autoexec_enabled = false;
+            bool autoexec_attempted = false;
+            bool autoexec_queued = false;
 
             TextEditor editor;
         };
@@ -421,6 +444,23 @@ namespace module::core::graphics::ui::madium
             return true;
         }
 
+        std::string format_file_time(const std::filesystem::file_time_type& time)
+        {
+            using namespace std::chrono;
+            const auto system_time = time_point_cast<system_clock::duration>(
+                time - std::filesystem::file_time_type::clock::now() + system_clock::now());
+            const std::time_t raw = system_clock::to_time_t(system_time);
+
+            std::tm local{};
+            localtime_s(&local, &raw);
+
+            char buf[32];
+            std::snprintf(buf, sizeof(buf), "%04d-%02d-%02d %02d:%02d",
+                          local.tm_year + 1900, local.tm_mon + 1, local.tm_mday,
+                          local.tm_hour, local.tm_min);
+            return std::string(buf);
+        }
+
         void add_script_file(const std::filesystem::path& workspace, const std::filesystem::path& path)
         {
             script_file entry;
@@ -433,6 +473,10 @@ namespace module::core::graphics::ui::madium
 
             const auto size = std::filesystem::file_size(path, ec);
             entry.size = ec ? 0ull : static_cast<unsigned long long>(size);
+
+            std::error_code time_ec;
+            const auto modified = std::filesystem::last_write_time(path, time_ec);
+            entry.modified = time_ec ? std::string("unknown") : format_file_time(modified);
 
             g_state.scripts.push_back(std::move(entry));
         }
@@ -486,6 +530,83 @@ namespace module::core::graphics::ui::madium
                 [](const script_file& a, const script_file& b) { return lower_copy(a.name) < lower_copy(b.name); });
         }
 
+        // True while the TextEditor child window owns keyboard focus, so Up/Down
+        // can be intercepted before TextEditor::Render() consumes them.
+        bool editor_has_focus()
+        {
+            ImGuiContext* ctx = ImGui::GetCurrentContext();
+            if (!ctx || !ctx->NavWindow)
+                return false;
+            return std::strstr(ctx->NavWindow->Name, "##madium_editor") != nullptr;
+        }
+
+        void history_push(const std::string& source)
+        {
+            if (source.empty())
+                return;
+
+            if (!g_state.history.empty() && g_state.history.back() == source)
+            {
+                g_state.history_cursor = (int)g_state.history.size();
+                return;
+            }
+
+            g_state.history.push_back(source);
+            if (g_state.history.size() > 50)
+                g_state.history.erase(g_state.history.begin());
+
+            g_state.history_cursor = (int)g_state.history.size();
+        }
+
+        void history_move_cursor_to_end()
+        {
+            const int lines = g_state.editor.GetTotalLines();
+            g_state.editor.SetCursorPosition(TextEditor::Coordinates(lines > 0 ? lines - 1 : 0, 0));
+        }
+
+        void history_up()
+        {
+            if (g_state.history.empty())
+                return;
+
+            const int size = (int)g_state.history.size();
+            if (g_state.history_cursor >= size)
+            {
+                g_state.history_draft = g_state.editor.GetText();
+                g_state.history_cursor = size - 1;
+            }
+            else if (g_state.history_cursor > 0)
+            {
+                --g_state.history_cursor;
+            }
+            else
+            {
+                return;
+            }
+
+            g_state.editor.SetText(g_state.history[g_state.history_cursor]);
+            history_move_cursor_to_end();
+            set_status("history: older");
+        }
+
+        void history_down()
+        {
+            if (g_state.history.empty())
+                return;
+
+            const int size = (int)g_state.history.size();
+            if (g_state.history_cursor >= size)
+                return;
+
+            ++g_state.history_cursor;
+            if (g_state.history_cursor >= size)
+                g_state.editor.SetText(g_state.history_draft);
+            else
+                g_state.editor.SetText(g_state.history[g_state.history_cursor]);
+            history_move_cursor_to_end();
+            set_status("history: newer");
+        }
+
         void run_source(const std::string& source, const char* origin)
         {
             bool blank = true;
@@ -513,11 +634,67 @@ namespace module::core::graphics::ui::madium
                 globals.execution_queue.push_back(source);
             }
 
+            history_push(source);
+
             char buf[192];
             snprintf(buf, sizeof(buf), "queued %d bytes from %s", (int)source.size(),
                      (origin && origin[0]) ? origin : "editor");
             set_status(buf);
             log_mgr.add_log(std::string("[madium] ") + buf, IM_COL32(126, 176, 255, 255));
+        }
+
+        // One-shot after injection: when the Scripts Autoexec checkbox is on, queue
+        // workspace\scripts\autoexec.lua (or workspace\autoexec.lua) through the same
+        // Shared::ExecutionRequests path. It bypasses the Run confirmation modal on
+        // purpose and logs that it did so.
+        void try_autoexec_once()
+        {
+            if (g_state.autoexec_attempted)
+                return;
+
+            g_state.autoexec_attempted = true;
+
+            if (!g_state.autoexec_enabled)
+                return;
+
+            const std::filesystem::path workspace = Shared::workspace_folder;
+            if (workspace.empty())
+            {
+                log_mgr.add_log("[madium] autoexec: enabled but the workspace folder is unresolved",
+                                IM_COL32(245, 184, 93, 255));
+                return;
+            }
+
+            const std::filesystem::path candidates[] =
+            {
+                workspace / ("scripts") / ("autoexec.lua"),
+                workspace / ("autoexec.lua"),
+            };
+
+            for (const std::filesystem::path& candidate : candidates)
+            {
+                std::error_code ec;
+                if (!std::filesystem::is_regular_file(candidate, ec))
+                    continue;
+
+                std::string source;
+                std::string error;
+                if (!read_text_file(candidate.string(), source, error))
+                {
+                    log_mgr.add_log("[madium] autoexec: " + candidate.generic_string() + " could not be read: " + error,
+                                    IM_COL32(242, 117, 117, 255));
+                    continue;
+                }
+
+                log_mgr.add_log("[madium] autoexec: bypassing the Run confirmation and queuing " + candidate.generic_string(),
+                                IM_COL32(126, 176, 255, 255));
+                run_source(source, candidate.generic_string().c_str());
+                g_state.autoexec_queued = true;
+                return;
+            }
+
+            log_mgr.add_log("[madium] autoexec: enabled but no scripts/autoexec.lua or autoexec.lua was found",
+                            IM_COL32(245, 184, 93, 255));
         }
 
         void open_script_in_editor(const script_file& file)
@@ -801,6 +978,8 @@ namespace module::core::graphics::ui::madium
                     if (sidebar_item(labels[i], labels[i], icons[i], (int)g_state.tab == i, rail_w, s))
                     {
                         g_state.tab = (shell_tab)i;
+                        usettings::settings().shell_active_tab = i;
+                        usettings::save_settings();
                         if (g_state.tab == shell_tab::scripts)
                             g_state.scripts_dirty = true;
                     }
@@ -855,13 +1034,24 @@ namespace module::core::graphics::ui::madium
 
             const float toolbar_h = 44.f * s;
             const float console_head = 36.f * s;
-            const float console_body = g_state.console_open ? 148.f * s : 0.f;
-            const float console_block = console_head + console_body;
+            const float console_ratio = ImClamp(g_state.console_ratio, 0.20f, 0.50f);
+            // ws is the main content child, so add the 36 px title bar and 22 px status
+            // bar back to express the ratio against the whole shell window.
+            const float shell_window_h = ws.y + 58.f * s;
+            float console_body = g_state.console_open ? console_ratio * shell_window_h : 0.f;
+            float console_block = console_head + console_body;
 
             const float editor_y = y0 + toolbar_h + 8.f * s;
+            const float min_editor_h = 90.f * s;
             float editor_h = bottom - console_block - 8.f * s - editor_y;
-            if (editor_h < 90.f * s)
-                editor_h = 90.f * s;
+            if (editor_h < min_editor_h && g_state.console_open)
+            {
+                console_body = ImMax(40.f * s, console_body - (min_editor_h - editor_h));
+                console_block = console_head + console_body;
+                editor_h = bottom - console_block - 8.f * s - editor_y;
+            }
+            if (editor_h < min_editor_h)
+                editor_h = min_editor_h;
 
             dl->AddLine(ImVec2(x0, y0 + toolbar_h), ImVec2(x0 + inner_w, y0 + toolbar_h), fc(k_border), 1.f);
 
@@ -902,8 +1092,34 @@ namespace module::core::graphics::ui::madium
                 set_status("editor cleared");
             }
 
+            // Up/Down walk the run history instead of moving the caret. The editor's
+            // own keyboard handling is suppressed for the frame that consumes the key.
+            bool history_key_used = false;
+            if (editor_has_focus() && ImGui::IsKeyPressed(ImGuiKey_UpArrow))
+            {
+                history_up();
+                history_key_used = true;
+            }
+            else if (editor_has_focus() && ImGui::IsKeyPressed(ImGuiKey_DownArrow))
+            {
+                history_down();
+                history_key_used = true;
+            }
+
+            if (history_key_used)
+                g_state.editor.SetHandleKeyboardInputs(false);
+
             ImGui::SetCursorScreenPos(ImVec2(x0, editor_y));
             g_state.editor.Render("##madium_editor", ImVec2(inner_w, editor_h), false);
+
+            if (history_key_used)
+                g_state.editor.SetHandleKeyboardInputs(true);
+
+            if (g_state.editor.IsTextChanged())
+            {
+                g_state.history_cursor = (int)g_state.history.size();
+                g_state.history_draft = g_state.editor.GetText();
+            }
 
             const float cy = bottom - console_block;
             dl->AddLine(ImVec2(x0, cy), ImVec2(x0 + inner_w, cy), fc(k_border), 1.f);
@@ -1003,12 +1219,28 @@ namespace module::core::graphics::ui::madium
                 if (ghost_button("Refresh", ImVec2(84.f * s, 24.f * s)))
                     g_state.scripts_dirty = true;
 
+                ImGui::SameLine(0.f, 18.f * s);
+                if (ImGui::Checkbox("Autoexec", &g_state.autoexec_enabled))
+                {
+                    usettings::settings().scripts_autoexec = g_state.autoexec_enabled;
+                    usettings::save_settings();
+                }
+
                 if (!g_state.scripts_error.empty())
                 {
                     ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(k_warn));
                     ImGui::TextUnformatted(g_state.scripts_error.c_str());
                     ImGui::PopStyleColor();
                 }
+
+                ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(k_text_faint));
+                if (g_state.autoexec_queued)
+                    ImGui::TextUnformatted("Autoexec on: queued this session. It runs once per injection; no confirmation.");
+                else if (g_state.autoexec_enabled)
+                    ImGui::TextUnformatted("Autoexec on: workspace\\scripts\\autoexec.lua runs once after the next injection.");
+                else
+                    ImGui::TextUnformatted("Autoexec off.");
+                ImGui::PopStyleColor();
 
                 ImGui::Spacing();
                 ImGui::Spacing();
@@ -1043,9 +1275,9 @@ namespace module::core::graphics::ui::madium
                         open_script_in_editor(file);
 
                     dl->AddText(ImVec2(rp.x + 14.f * s, rp.y + 11.f * s), fc(k_text), file.name.c_str());
-                    char meta[192];
-                    snprintf(meta, sizeof(meta), "%s   %.1f KiB", file.label.c_str(),
-                             (double)file.size / 1024.0);
+                    char meta[288];
+                    snprintf(meta, sizeof(meta), "%s   %.1f KiB   modified %s", file.label.c_str(),
+                             (double)file.size / 1024.0, file.modified.c_str());
                     dl->AddText(ImVec2(rp.x + 14.f * s, rp.y + 30.f * s), fc(k_text_dim), meta);
 
                     if (mini_button("##run", "Run", ImVec2(rp.x + row_w - 66.f * s, rp.y + 14.f * s), 50.f * s, 30.f * s, s))
@@ -1123,6 +1355,28 @@ namespace module::core::graphics::ui::madium
                     usettings::save_settings();
                 if (ImGui::Checkbox("Show fps in legacy watermark", &usettings::settings().show_fps))
                     usettings::save_settings();
+
+                section_label("LAYOUT");
+
+                ImGui::SetNextItemWidth(240.f * s);
+                if (ImGui::SliderFloat("Console height", &g_state.console_ratio, 0.20f, 0.50f, "%.2f of window"))
+                {
+                    usettings::settings().console_ratio = g_state.console_ratio;
+                    usettings::save_settings();
+                }
+                ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(k_text_faint));
+                ImGui::TextUnformatted("Console panel height as a fraction of the shell window (0.20 to 0.50).");
+                ImGui::PopStyleColor();
+
+                ImGui::SetNextItemWidth(240.f * s);
+                if (ImGui::SliderInt("Font size", &g_state.font_size, 12, 18, "%d px"))
+                {
+                    usettings::settings().font_size = g_state.font_size;
+                    usettings::save_settings();
+                }
+                ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(k_text_faint));
+                ImGui::TextUnformatted("Global ImGui font scale (12 to 18 px). The legacy window follows it too.");
+                ImGui::PopStyleColor();
 
                 section_label("CONSOLE");
 
@@ -1254,6 +1508,60 @@ namespace module::core::graphics::ui::madium
             ImGui::EndChild();
         }
 
+        struct desktop_rect_t
+        {
+            float x = 0.f;
+            float y = 0.f;
+            float w = 0.f;
+            float h = 0.f;
+        };
+
+        desktop_rect_t virtual_desktop()
+        {
+            desktop_rect_t desktop;
+            desktop.x = (float)GetSystemMetrics(SM_XVIRTUALSCREEN);
+            desktop.y = (float)GetSystemMetrics(SM_YVIRTUALSCREEN);
+            desktop.w = (float)GetSystemMetrics(SM_CXVIRTUALSCREEN);
+            desktop.h = (float)GetSystemMetrics(SM_CYVIRTUALSCREEN);
+
+            if (desktop.w <= 0.f || desktop.h <= 0.f)
+            {
+                const ImGuiIO& io = ImGui::GetIO();
+                desktop.x = 0.f;
+                desktop.y = 0.f;
+                desktop.w = io.DisplaySize.x;
+                desktop.h = io.DisplaySize.y;
+            }
+
+            return desktop;
+        }
+
+        // Keeps at least a slice of the title bar reachable on the virtual desktop.
+        ImVec2 clamp_window_to_desktop(ImVec2 pos, ImVec2 size, const desktop_rect_t& desktop, float s)
+        {
+            const float visible_x = 90.f * s;
+            const float visible_y = 44.f * s;
+
+            const float min_x = desktop.x - size.x + visible_x;
+            const float max_x = desktop.x + desktop.w - visible_x;
+            const float min_y = desktop.y;
+            const float max_y = desktop.y + desktop.h - visible_y;
+
+            pos.x = min_x < max_x ? ImClamp(pos.x, min_x, max_x) : desktop.x;
+            pos.y = min_y < max_y ? ImClamp(pos.y, min_y, max_y) : desktop.y;
+            return pos;
+        }
+
+        ImVec2 clamp_size_to_desktop(ImVec2 size, const desktop_rect_t& desktop, ImVec2 min_size, ImVec2 max_size)
+        {
+            const float max_w = ImMax(min_size.x, ImMin(max_size.x, desktop.w));
+            const float max_h = ImMax(min_size.y, ImMin(max_size.y, desktop.h));
+
+            size.x = ImClamp(size.x, min_size.x, max_w);
+            size.y = ImClamp(size.y, min_size.y, max_h);
+            return size;
+        }
+
         void draw_tab_content(float s)
         {
             switch (g_state.tab)
@@ -1272,7 +1580,9 @@ namespace module::core::graphics::ui::madium
             const ImGuiStyle saved = st;
             apply_shell_style(st, s, g_state.alpha);
 
-            // 1180x720 default, 800x500 minimum, clamped to the display (UI-PLAN section 3).
+            // 1180x720 default, 800x500 minimum (UI-PLAN section 3). A geometry stored
+            // in LunarUISettings.json wins on the first frame; it is clamped to the
+            // virtual desktop so an unplugged monitor cannot strand the shell.
             const float def_w = ImMin(1180.f * s, io.DisplaySize.x - 24.f * s);
             const float def_h = ImMin(720.f * s, io.DisplaySize.y - 24.f * s);
             const float def_x = (io.DisplaySize.x - def_w) * 0.5f;
@@ -1280,12 +1590,27 @@ namespace module::core::graphics::ui::madium
             const float min_w = ImMin(800.f * s, def_w);
             const float min_h = ImMin(500.f * s, def_h);
 
-            ImGui::SetNextWindowSize(ImVec2(def_w, def_h),
-                                     g_reset_layout ? ImGuiCond_Always : ImGuiCond_FirstUseEver);
+            const desktop_rect_t desktop = virtual_desktop();
+
+            ImVec2 window_pos(def_x, def_y);
+            ImVec2 window_size(def_w, def_h);
+
+            if (g_state.restore_geometry)
+            {
+                const usettings::ui_settings_t& saved = usettings::settings();
+                window_size = clamp_size_to_desktop(ImVec2(saved.window_w, saved.window_h), desktop,
+                                                    ImVec2(min_w, min_h), ImVec2(io.DisplaySize.x, io.DisplaySize.y));
+                window_pos = clamp_window_to_desktop(ImVec2(saved.window_x, saved.window_y), window_size, desktop, s);
+            }
+
+            const ImGuiCond geometry_cond = (g_state.restore_geometry || g_reset_layout)
+                ? ImGuiCond_Always : ImGuiCond_FirstUseEver;
+
+            ImGui::SetNextWindowSize(window_size, geometry_cond);
             ImGui::SetNextWindowSizeConstraints(ImVec2(min_w, min_h),
                                                 ImVec2(io.DisplaySize.x, io.DisplaySize.y));
-            ImGui::SetNextWindowPos(ImVec2(def_x, def_y),
-                                    g_reset_layout ? ImGuiCond_Always : ImGuiCond_FirstUseEver);
+            ImGui::SetNextWindowPos(window_pos, geometry_cond);
+            g_state.restore_geometry = false;
             g_reset_layout = false;
 
             const ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
@@ -1303,6 +1628,36 @@ namespace module::core::graphics::ui::madium
 
                 const ImVec2 wp = ImGui::GetWindowPos();
                 const ImVec2 ws = ImGui::GetWindowSize();
+
+                // Keep the in-memory geometry fresh every frame, but only write the
+                // file once a move/resize has settled so a drag does not hammer the disk.
+                if (!g_state.maximized)
+                {
+                    usettings::ui_settings_t& tracked = usettings::settings();
+                    const bool changed = std::fabs(wp.x - tracked.window_x) > 0.5f ||
+                                         std::fabs(wp.y - tracked.window_y) > 0.5f ||
+                                         std::fabs(ws.x - tracked.window_w) > 0.5f ||
+                                         std::fabs(ws.y - tracked.window_h) > 0.5f;
+
+                    tracked.window_x = wp.x;
+                    tracked.window_y = wp.y;
+                    tracked.window_w = ws.x;
+                    tracked.window_h = ws.y;
+
+                    if (changed)
+                        g_state.geometry_dirty_frames = 20;
+                }
+
+                if (g_state.geometry_dirty_frames > 0 && !ImGui::IsMouseDown(0))
+                {
+                    --g_state.geometry_dirty_frames;
+                    if (g_state.geometry_dirty_frames == 0)
+                    {
+                        usettings::settings().shell_active_tab = (int)g_state.tab;
+                        usettings::save_settings();
+                    }
+                }
+
                 const float title_h = 36.f * s;
                 const float status_h = 22.f * s;
                 const float rail_w = 60.f * s;
@@ -1431,6 +1786,20 @@ namespace module::core::graphics::ui::madium
 
         g_state.auto_scroll = usettings::settings().output_auto_scroll;
 
+        // Restore the persisted view state. Bad values fall back to the defaults.
+        const usettings::ui_settings_t& saved = usettings::settings();
+
+        const int saved_tab = saved.shell_active_tab;
+        g_state.tab = (saved_tab >= 0 && saved_tab <= 3) ? (shell_tab)saved_tab : shell_tab::executor;
+        g_state.console_ratio = (saved.console_ratio >= 0.20f && saved.console_ratio <= 0.50f)
+            ? saved.console_ratio : 0.20f;
+        g_state.font_size = (saved.font_size >= 12 && saved.font_size <= 18) ? saved.font_size : 13;
+        g_state.autoexec_enabled = saved.scripts_autoexec;
+        g_state.restore_geometry = saved.window_w >= 200.f && saved.window_h >= 150.f;
+
+        if (g_state.tab == shell_tab::scripts)
+            g_state.scripts_dirty = true;
+
         if (enabled())
         {
             ensure_editor();
@@ -1441,6 +1810,12 @@ namespace module::core::graphics::ui::madium
     void shutdown()
     {
         g_poll_stop.store(true);
+
+        if (g_initialized)
+        {
+            usettings::settings().shell_active_tab = (int)g_state.tab;
+            usettings::save_settings();
+        }
     }
 
     void draw()
@@ -1454,6 +1829,13 @@ namespace module::core::graphics::ui::madium
         ensure_editor();
 
         ImGuiIO& io = ImGui::GetIO();
+
+        // Global font scale: the shell, the legacy window and any other ImGui
+        // surface follow this value. 13 px is the built-in atlas size.
+        io.FontGlobalScale = (float)g_state.font_size / 13.f;
+
+        try_autoexec_once();
+
         const float s = dpi();
         const int frame = ImGui::GetFrameCount();
 

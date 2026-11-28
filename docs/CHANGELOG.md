@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.14.1
+
+### Added
+- shell window geometry and active tab persistence
+- console history navigation with Up/Down and draft restore
+- Scripts tab modification times and an Autoexec toggle that queues once per injection
+- Console height and Font size sliders in Settings
+
+
 ## v0.14.0
 
 ### Added

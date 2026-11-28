@@ -1,0 +1,26 @@
+Madium shell follow-up features (2026-11-28)
+
+Implemented by the UI subagent, reviewed and verified live in the client by the lead.
+
+Window geometry and active tab persistence: shell overlay position, size and active tab are
+written to LunarUISettings.json (debounced 20 frames, plus tab click and shutdown) and
+restored on the next injection, clamped to the virtual desktop. Live proof: dragged the
+shell title bar by (+150,+80), JSON recorded window_x=162 window_y=244, restart restored the
+overlay at that position with the Scripts tab active (ui-restored-2026-11-28.png).
+
+Console history: last 50 queued sources, Up/Down in the editor with draft restore, per
+process only.
+
+Scripts tab: rows now show the file modification time; an Autoexec checkbox queues
+workspace/scripts/autoexec.lua once per injection through Shared::ExecutionRequests,
+bypassing the confirm modal by design and logging that it did.
+
+Settings tab: Console height slider (0.20-0.50, editor floor 90 px) and Font size slider
+(12-18 as io.FontGlobalScale = px/13), both persisted. Screenshot ui-persist-settings shows
+both sliders live.
+
+Verification:
+- build: Module.vcxproj Release x64 clean
+- UNC after the change: runs 66 and 67 of 83 (one launch stalled)
+- eUNC after the change: 193/195 = 98.97% (EUNC|SUM total=195 pass=193)
+- live screenshots: ui-persist-settings, ui-persist-scripts, ui-moved (dragged), ui-restored

@@ -63,6 +63,14 @@ namespace module::core::graphics::ui::ui_settings
             if (j.contains(("confirm_before_run"))) g_settings.confirm_before_run = j[("confirm_before_run")].get<bool>();
             if (j.contains(("auto_clear_console"))) g_settings.auto_clear_console = j[("auto_clear_console")].get<bool>();
             if (j.contains(("show_fps_status")))    g_settings.show_fps_status = j[("show_fps_status")].get<bool>();
+            if (j.contains(("window_x")))           g_settings.window_x = j[("window_x")].get<float>();
+            if (j.contains(("window_y")))           g_settings.window_y = j[("window_y")].get<float>();
+            if (j.contains(("window_w")))           g_settings.window_w = j[("window_w")].get<float>();
+            if (j.contains(("window_h")))           g_settings.window_h = j[("window_h")].get<float>();
+            if (j.contains(("shell_active_tab")))   g_settings.shell_active_tab = j[("shell_active_tab")].get<int>();
+            if (j.contains(("console_ratio")))      g_settings.console_ratio = j[("console_ratio")].get<float>();
+            if (j.contains(("font_size")))          g_settings.font_size = j[("font_size")].get<int>();
+            if (j.contains(("scripts_autoexec")))   g_settings.scripts_autoexec = j[("scripts_autoexec")].get<bool>();
 
             if (j.contains(("accent")) && j[("accent")].is_array() && j[("accent")].size() == 4)
             {
@@ -90,6 +98,14 @@ namespace module::core::graphics::ui::ui_settings
             j[("confirm_before_run")] = g_settings.confirm_before_run;
             j[("auto_clear_console")] = g_settings.auto_clear_console;
             j[("show_fps_status")] = g_settings.show_fps_status;
+            j[("window_x")] = g_settings.window_x;
+            j[("window_y")] = g_settings.window_y;
+            j[("window_w")] = g_settings.window_w;
+            j[("window_h")] = g_settings.window_h;
+            j[("shell_active_tab")] = g_settings.shell_active_tab;
+            j[("console_ratio")] = g_settings.console_ratio;
+            j[("font_size")] = g_settings.font_size;
+            j[("scripts_autoexec")] = g_settings.scripts_autoexec;
             j[("accent")] = { g_settings.accent[0], g_settings.accent[1], g_settings.accent[2], g_settings.accent[3] };
 
             std::ofstream file(settings_file(), std::ios::out | std::ios::trunc | std::ios::binary);

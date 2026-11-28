@@ -22,6 +22,18 @@ namespace module::core::graphics::ui::ui_settings
         bool  confirm_before_run = true;   // ask before queueing a script
         bool  auto_clear_console = false;  // clear output on every run
         bool  show_fps_status = true;      // frame rate in the shell status bar
+
+        // Shell window geometry and view state. Written back when the window
+        // settles after a move/resize; restored at startup and clamped to the
+        // virtual desktop if the stored rectangle is off-screen.
+        float window_x = -1.f;
+        float window_y = -1.f;
+        float window_w = 0.f;              // 0 means "no stored geometry"
+        float window_h = 0.f;
+        int   shell_active_tab = 0;        // 0 executor, 1 scripts, 2 settings, 3 console
+        float console_ratio = 0.2f;        // console panel height as a window fraction (0.20..0.50)
+        int   font_size = 13;              // global ImGui atlas size in px (12..18)
+        bool  scripts_autoexec = false;    // queue workspace scripts/autoexec.lua once after injection
     };
 
     struct keybind_entry_t

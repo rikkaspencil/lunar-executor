@@ -61,3 +61,12 @@ or the evidence files in docs/evidence/.
 
 Every published version is tagged in both remotes (GitHub and GitLab): v0.13.11 through
 v0.13.42 in this span, with the public repo regenerated and leak-scanned on each push.
+
+## UI track (Madium shell)
+
+- v0.14.0: Scripts tab lists and loads real workspace .lua files; Settings tab has
+  persisted Confirm before Run (with preview modal), Auto-clear console and Show FPS
+  toggles; Console tab shows filter count and no-match state. Verified live with
+  screenshots published as release assets on GitHub and GitLab.
+- Next: window geometry and active tab persistence, console history navigation,
+  Scripts autoexec, console height and font-size sliders.
