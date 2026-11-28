@@ -44,3 +44,22 @@ Working, with real behaviour: loadstring (own compiler + engine loader), HttpGet
 3. CallInfo frame filtering for the debug stack family.
 
 Each step is gated on a median UNC measurement or a direct probe, and any regression is reverted in the same round.
+
+## Update 2026-11-28 late: stock client wall and UI state
+
+- Stock client is back on the genuine signed loader (17,910,768 bytes) and joins place 95206881.
+- Stock injection is blocked by image-write denial: the game image decrypts at ~1531 ms but
+  VirtualProtect PAGE_READWRITE on the block-branch page fails err=5 and NtProtectVirtualMemory
+  returns 0xC0000022, before the ~3.9 s ClientBlockedImage check. Hardware breakpoint arming is
+  detected and stalls the client. Direct CreateProcess children always die; only launches through
+  the roblox:// protocol handler are valid test subjects.
+- Loader replacement (tools/proxyloader) gets the game running and provides pre-init code
+  execution; the blocked-image check still kills it. Current attempts: mitigation-policy hook and
+  loader file swap (see docs/ATTEMPTS-LOG.md; do not repeat documented failures).
+- External product UI: webui/ Vue 3 + Monaco, browse-hosted through server.js on 127.0.0.1:7878,
+  live console from module Logs.log, settings, save-as, attach flow, sanitized status bar.
+  Screenshot: docs/evidence/webui-beta2-2026-11-28.png. Tauri 2 build exists but WebView2 cannot
+  start on this machine; Electron crashes at startup.
+- Branches 0.1.0alpha / 0.1.0beta / 0.1.0stable are synced to GitHub and GitLab; a historical
+  v0.1.0 tag exists on the remotes and is not on the current stable head. No release tags made.
+- Suites have not been re-run since the environment changes; no scores are claimed from stale runs.
