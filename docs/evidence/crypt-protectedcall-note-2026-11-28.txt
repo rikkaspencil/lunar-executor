@@ -1,0 +1,16 @@
+Crypt status and ProtectedCall note (2026-11-28)
+
+crypt.generatebytes / crypt.generatekey were listed as failing in one run's summary, but the
+latest suite log for the current build shows:
+  ✅ crypt.generatebytes
+  ✅ crypt.generatekey
+and a direct probe confirmed:
+  crypt.generatebytes(16) -> 24-char base64 -> decodes to 16 bytes
+  crypt.generatekey()     -> 44-char base64 -> decodes to 32 bytes
+so there is no crypt regression in the current build; the earlier list came from a run
+whose log was read out of order.
+
+ProtectedCall: DrawNew no longer uses it (direct metatable attach), so it is currently
+exercised only by WebSocket and a few drawing helpers. Its instrumentation was added and
+then removed without a definite diagnosis; the closure-family work will need a caller
+that uses it to reproduce the failure.
