@@ -1,0 +1,31 @@
+Bridge gettable/settable ABI finding (0.748, image base 0x7FF658180000)
+
+The bridge runtime binds:
+  gettable = base + 0x256CF00
+  settable = base + 0x256DE10
+
+Decompiling 0x256CF00 shows its signature and behaviour are the engine's index-based
+table accessor, not luaV_gettable:
+
+  __int64 __fastcall sub_7FF65A6D06C0(_QWORD* L, int a2)
+  ...
+  v5 = *(L[13] + 19528);              // lua_State from thread/global
+  if ((unsigned)(a2 - 1) >= *(DWORD*)(v5 + 8)) {  // a2 treated as an integer index
+     v7 = *(char**)(v5 + 40);        // table node array
+     ... hash lookup by numeric key ...
+  } else {
+     i = *(QWORD*)(v5 + 32) + 16*(a2-1);  // array part indexed by a2
+  }
+  *(OWORD*)L[16] = *(OWORD*)i;       // pushes the value
+  L[16] += 16;
+
+i.e. the second parameter is an integer index, the value is pushed onto L->top, and
+there are only two meaningful arguments. The bridge calls it as
+  gettable(L, &tableTValue, &keyTValue, &resultSlot)
+which cannot be correct for this ABI. That is why every bridge field read fails, and
+why SetGlobal cannot be trusted either. With both broken, Drawing, WebSocket and the
+public closure table can never be registered through the current bridge storage layer.
+
+Correct fix: locate the real luaV_gettable/luaV_settable (metatable dispatch on
+table+0x10, __index/__newindex) in this build and bind those, or replace the bridge
+storage with engine luaL_register-based globals plus C++ side storage.
