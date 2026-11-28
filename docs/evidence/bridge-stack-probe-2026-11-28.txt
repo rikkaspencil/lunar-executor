@@ -1,0 +1,4 @@
+SG1 true table: 0x0e5d9d812bee0f13
+SG2 true table nil
+SG3set true true
+SG4ret fail
