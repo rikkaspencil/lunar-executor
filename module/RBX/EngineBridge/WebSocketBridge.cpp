@@ -412,7 +412,7 @@ namespace
         }
         else
         {
-            WinHttpSetTimeouts(Session, 10000, 10000, 10000, 15000);
+            WinHttpSetTimeouts(Session, 3000, 3000, 3000, 5000);
             Client = WinHttpConnect(Session, Target.Host.c_str(), Target.Port, 0);
             if (!Client)
             {
