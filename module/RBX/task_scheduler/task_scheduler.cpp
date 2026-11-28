@@ -4579,6 +4579,41 @@ static void RegisterEngineEnvironmentV14(lua_State* L)
     }
 }
 
+static int __cdecl EnvTableFlag(lua_State* L)
+{
+    __try
+    {
+        auto* Lp = reinterpret_cast<unsigned char*>(L);
+        const auto Base = *reinterpret_cast<unsigned long long*>(Lp + 0x78);
+        if (Base && *reinterpret_cast<unsigned int*>(Base + 0x0C) == 6)
+        {
+            const auto Table = *reinterpret_cast<unsigned long long*>(Base);
+            const int Readonly = EngineArgInteger(L, 2, 1);
+            if (Table)
+                *reinterpret_cast<unsigned char*>(Table + 0x05) = Readonly != 0 ? 1 : 0;
+        }
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER) {}
+    return 1;
+}
+
+static void RegisterEngineEnvironmentV15(lua_State* L)
+{
+    __try
+    {
+        EngineLuaLReg Regs[] = {
+            { "tableflag", &EnvTableFlag },
+            { nullptr, nullptr }
+        };
+        using RegFn = void(__cdecl*)(lua_State*, const char*, const EngineLuaLReg*);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, "exec12", Regs);
+        EnginePushGlobals(L);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, nullptr, Regs);
+        *reinterpret_cast<unsigned long long*>(reinterpret_cast<unsigned char*>(L) + 0x80) -= 16;
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER) {}
+}
+
 static bool TryMinimalDirect(lua_State* MainThread)
 {
     if (!MainThread)
@@ -4704,6 +4739,7 @@ static bool TryMinimalDirect(lua_State* MainThread)
                 RegisterEngineEnvironmentV12(MainThread);
                 RegisterEngineEnvironmentV13(MainThread);
                 RegisterEngineEnvironmentV14(MainThread);
+                RegisterEngineEnvironmentV15(MainThread);
                 EnginePushGlobals(MainThread);
                 RegisterClosureBridge(MainThread);
                 {
