@@ -1,0 +1,14 @@
+newcclosure attempt (2026-11-28)
+
+The engine closure factory that ClosureFactory.cpp already exposes (bridge key newcclosure)
+was mapped into the environment with a wrapper that records the returned C closures for
+isexecutorclosure. Probe:
+  GP59 function function      (prelude loaded, both functions present)
+  N1/N2                       (never printed)
+so calling newcclosure did not return to Lua: the execution thread died silently and the
+client stayed alive. The engine factory path is therefore unsafe in this build from the
+suite context.
+
+A duplicate local implementation was also written and then removed (a real one already
+exists in ClosureFactory.cpp). Net: no change committed to the module; newcclosure stays
+on the deferred list with this evidence.
