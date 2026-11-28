@@ -4176,61 +4176,6 @@ static void RegisterEngineEnvironmentV8(lua_State* L)
     }
 }
 
-namespace
-{
-    std::mutex g_RenderQueueMutex;
-    std::string g_RenderQueuedSource;
-    bool g_RenderQueued = false;
-}
-
-void QueueRenderThreadScript(const std::string& Source)
-{
-    std::lock_guard<std::mutex> Lock(g_RenderQueueMutex);
-    g_RenderQueuedSource = Source;
-    g_RenderQueued = true;
-    LOGF("TaskScheduler", "render-queue: script queued (%zu bytes)", Source.size());
-}
-
-bool TryExecuteRenderThreadScript(lua_State* L)
-{
-    std::string Source;
-    {
-        std::lock_guard<std::mutex> Lock(g_RenderQueueMutex);
-        if (!g_RenderQueued)
-            return false;
-        g_RenderQueued = false;
-        Source = g_RenderQueuedSource;
-        g_RenderQueuedSource.clear();
-    }
-    if (!L)
-        return false;
-    LOGF("TaskScheduler", "render-queue: executing %zu bytes", Source.size());
-    try
-    {
-        PatchBytecodeAuth();
-        static const unsigned char kMagic[8] = { 0x52, 0x7A, 0x10, 0x4A, 0x5B, 0x32, 0x09, 0xE0 };
-        std::string Container;
-        Container.assign(reinterpret_cast<const char*>(kMagic), 8);
-        Container += Execution::CompileScript(Source);
-        struct BlobPair { const char* Data; unsigned long long Size; } Blob{ Container.data(), Container.size() };
-        const int Status = WrapperPOD(L, static_cast<void*>(&Blob), "=render");
-        LOGF("TaskScheduler", "render-queue: load status=%d", Status);
-        if (Status == LUA_OK)
-        {
-            using CallFn = void(__cdecl*)(lua_State*, int);
-            auto* Lp = reinterpret_cast<unsigned char*>(L);
-            const auto Top = *reinterpret_cast<unsigned long long*>(Lp + 0x80);
-            const auto Base = reinterpret_cast<unsigned char*>(GetModuleHandleW(nullptr));
-            reinterpret_cast<CallFn>(Base + 0x254D090)(L, 1);
-            (void)Top;
-        }
-    }
-    catch (...)
-    {
-        LOGF("TaskScheduler", "render-queue: threw");
-    }
-    return true;
-}
 
 static int __cdecl EnvLoadStringReal(lua_State* L)
 {
@@ -4755,6 +4700,105 @@ static void RegisterEngineEnvironmentV17(lua_State* L)
     __except (EXCEPTION_EXECUTE_HANDLER) {}
 }
 
+namespace
+{
+    std::mutex g_RenderQueueMutex;
+    std::string g_RenderQueuedSource;
+    bool g_RenderQueued = false;
+}
+
+extern "C" __declspec(dllexport) void LunarQueueRenderScript(const char* Source, size_t Length)
+{
+    if (!Source || Length == 0)
+        return;
+    std::lock_guard<std::mutex> Lock(g_RenderQueueMutex);
+    g_RenderQueuedSource.assign(Source, Length);
+    g_RenderQueued = true;
+    LOGF("TaskScheduler", "render-queue: queued %zu bytes", Length);
+}
+
+extern "C" __declspec(dllexport) void* LunarGetRobloxState()
+{
+    return Shared::RobloxState;
+}
+
+extern "C" __declspec(dllexport) void LunarRunRenderScript(void* State)
+{
+    auto* L = static_cast<lua_State*>(State);
+    if (!L)
+        return;
+    std::string Source;
+    {
+        std::lock_guard<std::mutex> Lock(g_RenderQueueMutex);
+        if (!g_RenderQueued)
+            return;
+        g_RenderQueued = false;
+        Source = g_RenderQueuedSource;
+        g_RenderQueuedSource.clear();
+    }
+    LOGF("TaskScheduler", "render-queue: executing %zu bytes", Source.size());
+    try
+    {
+        PatchBytecodeAuth();
+        static const unsigned char kMagic[8] = { 0x52, 0x7A, 0x10, 0x4A, 0x5B, 0x32, 0x09, 0xE0 };
+        std::string Container;
+        Container.assign(reinterpret_cast<const char*>(kMagic), 8);
+        Container += Execution::CompileScript(Source);
+        struct BlobPair { const char* Data; unsigned long long Size; } Blob{ Container.data(), Container.size() };
+        const int Status = WrapperPOD(L, static_cast<void*>(&Blob), "=render");
+        LOGF("TaskScheduler", "render-queue: load status=%d", Status);
+        if (Status == LUA_OK)
+        {
+            using PCallFn = int(__cdecl*)(lua_State*, int, int, int);
+            const int CallStatus = reinterpret_cast<PCallFn>(EngineBase() + 0x254DA60)(L, 0, 0, 0);
+            LOGF("TaskScheduler", "render-queue: call status=%d", CallStatus);
+            if (CallStatus != LUA_OK)
+            {
+                auto* Lp = reinterpret_cast<unsigned char*>(L);
+                const auto Top = *reinterpret_cast<unsigned long long*>(Lp + 0x80);
+                if (Top >= 16 && *reinterpret_cast<unsigned int*>(Top - 4) == 5)
+                {
+                    const auto Data = *reinterpret_cast<unsigned long long*>(Top - 16 + 0x18);
+                    const auto Length = *reinterpret_cast<unsigned int*>(Top - 16 + 0x14);
+                    std::string Message(reinterpret_cast<const char*>(Data), Length > 512 ? 512 : Length);
+                    LOGF("TaskScheduler", "render-queue: error %s", Message.c_str());
+                }
+                *reinterpret_cast<unsigned long long*>(Lp + 0x80) = Top >= 16 ? Top - 16 : Top;
+            }
+        }
+    }
+    catch (...)
+    {
+        LOGF("TaskScheduler", "render-queue: threw");
+    }
+}
+
+static int __cdecl EnvRenderExec(lua_State* L)
+{
+    const std::string Source = EngineArgString(L, 1);
+    if (!Source.empty())
+        LunarQueueRenderScript(Source.data(), Source.size());
+    EnginePushBoolRaw(L, true);
+    return 1;
+}
+
+static void RegisterEngineEnvironmentV19(lua_State* L)
+{
+    __try
+    {
+        EngineLuaLReg Regs[] = {
+            { "render_exec", &EnvRenderExec },
+            { nullptr, nullptr }
+        };
+        using RegFn = void(__cdecl*)(lua_State*, const char*, const EngineLuaLReg*);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, "exec16", Regs);
+        EnginePushGlobals(L);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, nullptr, Regs);
+        *reinterpret_cast<unsigned long long*>(reinterpret_cast<unsigned char*>(L) + 0x80) -= 16;
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER) {}
+}
+
 static bool TryMinimalDirect(lua_State* MainThread)
 {
     if (!MainThread)
@@ -4883,6 +4927,7 @@ static bool TryMinimalDirect(lua_State* MainThread)
                 RegisterEngineEnvironmentV15(MainThread);
                 RegisterEngineEnvironmentV16(MainThread);
                 RegisterEngineEnvironmentV18(MainThread);
+                RegisterEngineEnvironmentV19(MainThread);
                 EnginePushGlobals(MainThread);
                 RegisterClosureBridge(MainThread);
                 {

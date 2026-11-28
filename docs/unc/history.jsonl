@@ -3,3 +3,4 @@
 {"ts":"2026-11-28T04:15:30Z","suite":"UNC","total":83,"pass":39,"fail":44,"score":47,"note":"cloneref __newindex, metatable fallbacks, Drawing field defaults, callback/connection shapes; +4 passes"}
 {"ts":"2026-11-28T04:39:10Z","suite":"UNC","total":83,"pass":43,"fail":40,"score":52,"note":"hybrid metatable wiring: bridge getrawmetatable for all types, table-only hook wrapper, bridge setrawmetatable copy; +4 passes"}
 {"ts":"2026-11-28T05:19:45Z","suite":"UNC","total":83,"pass":45,"fail":38,"score":54,"note":"working AES-CBC crypt: real IV, base64 decrypt input, raw plaintext out, normalized IVs; encrypt+decrypt+generatebytes pass"}
+{"ts":"2026-11-28T06:12:56Z","suite":"UNC","total":83,"pass":46,"fail":37,"score":55,"note":"listfiles returns full paths, getconnections supplies Defer/Disable/Enable/Enabled/Thread/ForeignState/LuaConnection, getnilinstances returns a parentless Instance"}

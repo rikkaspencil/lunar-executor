@@ -1,0 +1,113 @@
+2026-11-28T06:12:34.192Z,37.192326,ed24,6,Info [FLog::CreatorOutput] ✅ - Pass, ⛔ - Fail, ⏺️ - No test, ⚠️ - Missing aliases
+2026-11-28T06:12:34.193Z,37.193329,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ cache.invalidate
+2026-11-28T06:12:34.193Z,37.193329,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ cache.iscached
+2026-11-28T06:12:34.194Z,37.194336,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ cache.replace
+2026-11-28T06:12:34.194Z,37.194336,ed24,6,Info [FLog::CreatorOutput] ✅ cloneref
+2026-11-28T06:12:34.195Z,37.195339,ed24,6,Info [FLog::CreatorOutput] ✅ compareinstances
+2026-11-28T06:12:34.195Z,37.195339,ed24,6,Info [FLog::CreatorOutput] ✅ checkcaller
+2026-11-28T06:12:34.196Z,37.196346,ed24,6,Info [FLog::CreatorOutput] ✅ clonefunction
+2026-11-28T06:12:34.196Z,37.196346,ed24,6,Info [FLog::CreatorOutput] ⏺️ getcallingscript
+2026-11-28T06:12:34.197Z,37.197350,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ getscriptclosure failed: engine:167: attempt to index nil with 'RobloxGui'
+2026-11-28T06:12:34.198Z,37.198357,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ hookfunction failed: engine:182: Original function should return true
+2026-11-28T06:12:34.198Z,37.198357,ed24,6,Info [FLog::CreatorOutput] ✅ iscclosure
+2026-11-28T06:12:34.199Z,37.199360,ed24,6,Info [FLog::CreatorOutput] ✅ islclosure
+2026-11-28T06:12:34.199Z,37.199360,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ isexecutorclosure failed: engine:197: Did not return true for an executor global
+2026-11-28T06:12:34.200Z,37.200367,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ loadstring failed: engine:207: Luau bytecode should not be loadable!
+2026-11-28T06:12:34.201Z,37.201370,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ newcclosure failed: engine:218: New C closure should not be same as the original
+2026-11-28T06:12:34.202Z,37.202377,ed24,6,Info [FLog::CreatorOutput] ⏺️ rconsoleclear
+2026-11-28T06:12:34.202Z,37.202377,ed24,6,Info [FLog::CreatorOutput] ⏺️ rconsolecreate
+2026-11-28T06:12:34.202Z,37.202377,ed24,6,Info [FLog::CreatorOutput] ⏺️ rconsoledestroy
+2026-11-28T06:12:34.204Z,37.204384,ed24,6,Info [FLog::CreatorOutput] ⏺️ rconsoleinput
+2026-11-28T06:12:34.204Z,37.204384,ed24,6,Info [FLog::CreatorOutput] ⏺️ rconsoleprint
+2026-11-28T06:12:34.205Z,37.205391,ed24,6,Info [FLog::CreatorOutput] ⏺️ rconsolesettitle
+2026-11-28T06:12:34.205Z,37.205391,ed24,6,Info [FLog::CreatorOutput] ✅ crypt.base64encode
+2026-11-28T06:12:34.206Z,37.206394,ed24,6,Info [FLog::CreatorOutput] ✅ crypt.base64decode
+2026-11-28T06:12:34.207Z,37.207401,ed24,6,Info [FLog::CreatorOutput] ✅ crypt.encrypt
+2026-11-28T06:12:34.207Z,37.207401,ed24,6,Info [FLog::CreatorOutput] ✅ crypt.decrypt
+2026-11-28T06:12:34.208Z,37.208405,ed24,6,Info [FLog::CreatorOutput] ✅ crypt.generatebytes
+2026-11-28T06:12:34.208Z,37.208405,ed24,6,Info [FLog::CreatorOutput] ✅ crypt.generatekey
+2026-11-28T06:12:34.209Z,37.209412,ed24,6,Info [FLog::CreatorOutput] ✅ crypt.hash
+2026-11-28T06:12:34.209Z,37.209454,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ debug.getconstant failed: engine:287: Second constant must be nil
+2026-11-28T06:12:34.209Z,37.209454,ed24,6,Info [FLog::CreatorOutput] ✅ debug.getconstants
+2026-11-28T06:12:34.210Z,37.210449,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ debug.getinfo failed: engine:321: Did not return a table with a 'source' field
+2026-11-28T06:12:34.210Z,37.210449,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ debug.getproto failed: engine:334: Failed to get the inner function
+2026-11-28T06:12:34.211Z,37.211445,ed24,6,Info [FLog::CreatorOutput] ✅ debug.getprotos
+2026-11-28T06:12:34.211Z,37.211445,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ debug.getstack failed: engine:365: The first item in the stack should be 'ab'
+2026-11-28T06:12:34.212Z,37.212440,ed24,6,Info [FLog::CreatorOutput] ✅ debug.getupvalue
+2026-11-28T06:12:34.212Z,37.212440,ed24,6,Info [FLog::CreatorOutput] ✅ debug.getupvalues
+2026-11-28T06:12:34.213Z,37.213436,ed24,6,Info [FLog::CreatorOutput] ✅ debug.setconstant
+2026-11-28T06:12:34.213Z,37.213436,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ debug.setstack failed: engine:398: debug.setstack did not set the first stack item
+2026-11-28T06:12:34.214Z,37.214428,ed24,6,Info [FLog::CreatorOutput] ✅ debug.setupvalue
+2026-11-28T06:12:34.217Z,37.217415,ed24,6,Info [FLog::CreatorOutput] ✅ readfile
+2026-11-28T06:12:34.220Z,37.220402,ed24,6,Info [FLog::CreatorOutput] ✅ listfiles
+2026-11-28T06:12:34.221Z,37.221397,ed24,6,Info [FLog::CreatorOutput] ✅ writefile
+2026-11-28T06:12:34.223Z,37.223389,ed24,6,Info [FLog::CreatorOutput] ✅ makefolder
+2026-11-28T06:12:34.225Z,37.225380,ed24,6,Info [FLog::CreatorOutput] ✅ appendfile
+2026-11-28T06:12:34.226Z,37.226376,ed24,6,Info [FLog::CreatorOutput] ✅ isfile
+2026-11-28T06:12:34.226Z,37.226376,ed24,6,Info [FLog::CreatorOutput] ✅ isfolder
+2026-11-28T06:12:34.227Z,37.227371,ed24,6,Info [FLog::CreatorOutput] ✅ delfolder
+2026-11-28T06:12:34.228Z,37.228367,ed24,6,Info [FLog::CreatorOutput] ✅ delfile
+2026-11-28T06:12:34.231Z,37.231350,ed24,6,Info [FLog::CreatorOutput] ✅ loadfile
+2026-11-28T06:12:34.231Z,37.231350,ed24,6,Info [FLog::CreatorOutput] ⏺️ dofile
+2026-11-28T06:12:34.232Z,37.232346,ed24,6,Info [FLog::CreatorOutput] ✅ isrbxactive
+2026-11-28T06:12:34.232Z,37.232346,ed24,6,Info [FLog::CreatorOutput] ⏺️ mouse1click
+2026-11-28T06:12:34.233Z,37.233341,ed24,6,Info [FLog::CreatorOutput] ⏺️ mouse1press
+2026-11-28T06:12:34.233Z,37.233341,ed24,6,Info [FLog::CreatorOutput] ⏺️ mouse1release
+2026-11-28T06:12:34.233Z,37.233341,ed24,6,Info [FLog::CreatorOutput] ⏺️ mouse2click
+2026-11-28T06:12:34.234Z,37.234337,ed24,6,Info [FLog::CreatorOutput] ⏺️ mouse2press
+2026-11-28T06:12:34.235Z,37.235332,ed24,6,Info [FLog::CreatorOutput] ⏺️ mouse2release
+2026-11-28T06:12:34.235Z,37.235332,ed24,6,Info [FLog::CreatorOutput] ⏺️ mousemoveabs
+2026-11-28T06:12:34.236Z,37.236328,ed24,6,Info [FLog::CreatorOutput] ⏺️ mousemoverel
+2026-11-28T06:12:34.236Z,37.236328,ed24,6,Info [FLog::CreatorOutput] ⏺️ mousescroll
+2026-11-28T06:12:34.237Z,37.237324,ed24,6,Info [FLog::CreatorOutput] ✅ fireclickdetector
+2026-11-28T06:12:34.237Z,37.237324,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ getcallbackvalue failed: engine:538: Did not return the correct value
+2026-11-28T06:12:34.238Z,37.238319,ed24,6,Info [FLog::CreatorOutput] ✅ getconnections
+2026-11-28T06:12:34.239Z,37.239315,ed24,6,Info [FLog::CreatorOutput] ✅ getcustomasset
+2026-11-28T06:12:34.240Z,37.240311,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ gethiddenproperty failed: engine:574: Did not return the correct value
+2026-11-28T06:12:34.240Z,37.240311,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ sethiddenproperty failed: engine:581: Did not return true for the hidden property
+2026-11-28T06:12:34.241Z,37.241306,ed24,6,Info [FLog::CreatorOutput] ✅ gethui
+2026-11-28T06:12:34.243Z,37.243298,ed24,6,Info [FLog::CreatorOutput] ✅ getinstances
+2026-11-28T06:12:34.244Z,37.244289,ed24,6,Info [FLog::CreatorOutput] ✅ getnilinstances
+2026-11-28T06:12:34.244Z,37.244289,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ isscriptable
+2026-11-28T06:12:34.245Z,37.245285,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ setscriptable
+2026-11-28T06:12:34.245Z,37.245285,ed24,6,Info [FLog::CreatorOutput] ⏺️ setrbxclipboard
+2026-11-28T06:12:34.246Z,37.246281,ed24,6,Info [FLog::CreatorOutput] ✅ getrawmetatable
+2026-11-28T06:12:34.246Z,37.246281,ed24,6,Info [FLog::CreatorOutput] ✅ hookmetamethod
+2026-11-28T06:12:34.247Z,37.247276,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ getnamecallmethod failed: engine:640: Did not get the correct method (GetService)
+2026-11-28T06:12:34.247Z,37.247276,ed24,6,Info [FLog::CreatorOutput] ✅ isreadonly
+2026-11-28T06:12:34.248Z,37.248272,ed24,6,Info [FLog::CreatorOutput] ✅ setrawmetatable • Returned the original object
+2026-11-28T06:12:34.249Z,37.249268,ed24,6,Info [FLog::CreatorOutput] ✅ setreadonly
+2026-11-28T06:12:34.249Z,37.249268,ed24,6,Info [FLog::CreatorOutput] ✅ identifyexecutor • Does not return version
+2026-11-28T06:12:34.250Z,37.250263,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ lz4compress
+2026-11-28T06:12:34.251Z,37.251259,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ lz4decompress
+2026-11-28T06:12:34.251Z,37.251259,ed24,6,Info [FLog::CreatorOutput] ⏺️ messagebox
+2026-11-28T06:12:34.252Z,37.252254,ed24,6,Info [FLog::CreatorOutput] ⏺️ queue_on_teleport
+2026-11-28T06:12:34.686Z,37.686199,ed24,6,Info [FLog::CreatorOutput] ✅ request • User-Agent: Lunar/1.0
+2026-11-28T06:12:34.687Z,37.687199,ed24,6,Info [FLog::CreatorOutput] ⏺️ setclipboard
+2026-11-28T06:12:34.688Z,37.688194,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ setfpscap
+2026-11-28T06:12:34.689Z,37.689194,ed24,6,Info [FLog::CreatorOutput] ✅ getgc
+2026-11-28T06:12:34.689Z,37.689194,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ getgenv
+2026-11-28T06:12:34.692Z,37.692188,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ getloadedmodules failed: engine:743: First value is not a ModuleScript
+2026-11-28T06:12:34.692Z,37.692188,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ getrenv
+2026-11-28T06:12:34.694Z,37.694183,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ getrunningscripts failed: engine:755: First value is not a ModuleScript or LocalScript
+2026-11-28T06:12:34.694Z,37.694183,ed24,6,Info [FLog::CreatorOutput] ✅ getscriptbytecode
+2026-11-28T06:12:34.696Z,37.696182,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ getscripthash failed: engine:773: Did not return a different hash for a modified script
+2026-11-28T06:12:34.698Z,37.698177,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ getscripts failed: engine:782: First value is not a ModuleScript or LocalScript
+2026-11-28T06:12:34.698Z,37.698177,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ getsenv failed: engine:789: The script global is not identical to Character.Animate
+2026-11-28T06:12:34.699Z,37.699177,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ getthreadidentity
+2026-11-28T06:12:34.699Z,37.699177,ed24,6,Warning [FLog::CreatorWarning] Warning: ⚠️ getidentity
+2026-11-28T06:12:34.700Z,37.700176,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ setthreadidentity
+2026-11-28T06:12:34.700Z,37.700176,ed24,6,Warning [FLog::CreatorWarning] Warning: ⚠️ setidentity
+2026-11-28T06:12:34.700Z,37.700176,ed24,6,Info [FLog::CreatorOutput] ⏺️ Drawing
+2026-11-28T06:12:34.701Z,37.701172,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ Drawing.new failed: engine:807: attempt to index nil with 'Visible'
+2026-11-28T06:12:34.701Z,37.701172,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ Drawing.Fonts
+2026-11-28T06:12:34.702Z,37.702171,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ isrenderobj
+2026-11-28T06:12:34.703Z,37.703171,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ getrenderproperty failed: engine:830: attempt to index nil with 'Visible'
+2026-11-28T06:12:34.703Z,37.703171,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ setrenderproperty
+2026-11-28T06:12:34.704Z,37.704166,ed24,6,Warning [FLog::CreatorWarning] Warning: ⛔ cleardrawcache
+2026-11-28T06:12:34.704Z,37.704166,ed24,6,Info [FLog::CreatorOutput] ⏺️ WebSocket
+2026-11-28T06:12:34.705Z,37.705166,ed24,6,Info [FLog::CreatorOutput] ✅ WebSocket.connect
+2026-11-28T06:12:34.706Z,37.706165,ed24,6,Info [FLog::CreatorOutput] UNC Summary
+2026-11-28T06:12:34.706Z,37.706165,ed24,6,Info [FLog::CreatorOutput] ✅ Tested with a 55% success rate (46 out of 83)
+2026-11-28T06:12:34.706Z,37.706165,ed24,6,Info [FLog::CreatorOutput] ⛔ 37 tests failed
+2026-11-28T06:12:34.706Z,37.706165,ed24,6,Info [FLog::CreatorOutput] ⚠️ 2 globals are missing aliases

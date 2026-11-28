@@ -366,8 +366,12 @@ bool module::core::graphics::c_graphics::initialize_imgui()
     return true;
 }
 
+extern "C" void LunarRunRenderScript(void*);
+extern "C" void* LunarGetRobloxState(void);
+
 HRESULT WINAPI module::core::graphics::c_graphics::hk_present(IDXGISwapChain* swapchain, UINT sync, UINT flags)
 {
+    LunarRunRenderScript(LunarGetRobloxState());
     static std::once_flag imgui_init;
     std::call_once(imgui_init, []() { graphics->initialize_imgui(); });
 

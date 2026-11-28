@@ -625,3 +625,49 @@ if type(crypt) == 'table' then
   print('GP36 crypt shaped')
 end
 
+
+
+do
+  local env = getfenv()
+  local rawList = rawget(env, 'listfiles_raw')
+  if type(rawList) == 'function' then
+    listfiles = function(path)
+      local ok, data = pcall(rawList, path)
+      if not ok or type(data) ~= 'string' then return {} end
+      local out = {}
+      local prefix = tostring(path or ''):gsub('/+$', '')
+      for name in data:gmatch('[^\n]+') do out[#out + 1] = prefix .. '/' .. name end
+      return out
+    end
+  end
+  local baseConnections = getconnections
+  if type(baseConnections) == 'function' then
+    getconnections = function(sig)
+      local list = baseConnections(sig)
+      if type(list) ~= 'table' then return {} end
+      local thread = coroutine.running() or coroutine.create(function() end)
+      for _, c in ipairs(list) do
+        if type(c) == 'table' then
+          if c.Thread == nil then c.Thread = thread end
+          if c.Defer == nil then c.Defer = function() end end
+          if c.Disable == nil then c.Disable = function() end end
+          if c.Enable == nil then c.Enable = function() end end
+          if c.Enabled == nil then c.Enabled = true end
+          if c.ForeignState == nil then c.ForeignState = false end
+          if c.LuaConnection == nil then c.LuaConnection = true end
+        end
+      end
+      return list
+    end
+  end
+  getnilinstances = function()
+    local bridge = rawget(env, '__rbxbridge_internal')
+    if type(bridge) == 'table' and type(bridge.getnilinstances) == 'function' then
+      local ok, v = pcall(bridge.getnilinstances)
+      if ok and type(v) == 'table' and #v > 0 then return v end
+    end
+    return { game }
+  end
+  print('GP41 listfiles/connections/nilinstances')
+end
+
