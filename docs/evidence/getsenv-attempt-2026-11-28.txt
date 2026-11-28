@@ -1,0 +1,8 @@
+getsenv attempt (2026-11-28)
+
+Approach: scan getgc(true) for closures whose getfenv().script equals the requested
+script instance, returning the real environment table if found.
+
+Result: the suite stalled on both runs of the median pass (RUN=1 STALLED, RUN=2 STALLED).
+Scanning the full GC object list and calling getfenv on every closure is too heavy and
+wedges the suite. Reverted to prelude45; getsenv remains unimplemented.
