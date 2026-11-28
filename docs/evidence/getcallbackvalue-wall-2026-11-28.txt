@@ -1,0 +1,14 @@
+getcallbackvalue wall confirmed (2026-11-28)
+
+Probe against the bridge's own C implementation (__rbxbridge_internal.getcallbackvalue),
+bypassing the Lua wrapper:
+  C3 false   <- bf.OnInvoke == f is false: reading the property through the engine returns
+                a wrapper closure, not the exact function that was assigned
+  C2 nil     <- the bridge call returns no usable function for the instance property case
+
+So the failure is not in the Lua wrapper. Even the engine property getter hands back a
+different function object, which means getcallbackvalue needs the BindableFunction's
+internal callback field, not a property read. That is engine reflection internals,
+same class of wall as cache.* and namecall.
+
+No code change; the stable build is unchanged.
