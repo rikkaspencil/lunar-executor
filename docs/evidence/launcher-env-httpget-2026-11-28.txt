@@ -1,0 +1,26 @@
+External launcher environment and HttpGet compat (2026-11-28)
+
+Problem reported by the user: loadstring(game:HttpGet(url))() did not work.
+
+Findings:
+- game.HttpGet is nil in this engine (no DataModel member).
+- The global HttpGet function works and downloaded the Infinite Yield source (504844 bytes).
+- The Instance metatable is a class object (udatamt tag 14 points at a TValue with tag 11),
+  not a LuaTable, so hookmetamethod(game,'__index') is a no-op and rawget on it kills the
+  execution thread. A Lua-side fix is not possible.
+
+Launcher fixes, verified end-to-end through the external launcher UI (not the CLI):
+1. The launcher now bootstraps the executor environment before every run: it prepends the
+   bundled launcher/environment.lua (the prelude) to the sent script, so globals such as
+   HttpGet, request, getgenv and the rest exist for user scripts.
+2. The launcher rewrites game:HttpGet / game.HttpGet / game:HttpGetAsync / game.HttpGetAsync
+   to the global function names before sending, covering both method and property spellings.
+   The console line reports 'game:HttpGet compat applied'.
+
+Evidence (launcher UI clicks, client log):
+  GP51 function function function function   (environment loaded)
+  GAMEHTTP function
+  DIRECTHTTP function
+Infinite Yield then loads and runs until it parents new Instances, where the engine raises
+'Unable to parent new Instance during parallel execution.' That is the next engine-level
+blocker (parallel guard), not an HttpGet problem.
