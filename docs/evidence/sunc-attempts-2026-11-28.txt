@@ -1,0 +1,9 @@
+sUNC attempts (2026-11-28):
+
+1) Deep link launch with -PlaceId <sunc-place-id>
+   Result: client never joins that place; logs only show joins to the default place <place-id>.
+   Conclusion: the test place is access restricted (matches the known Discord-gated workflow).
+
+2) Self-contained mirror suite out/tests/sunc/sUNCm0m3n7.gitlab.lua (595420 bytes)
+   Result: chunk submitted and accepted by the CLI, but no suite summary line was produced in the observed window.
+   Conclusion: not a verified score; not counted anywhere.

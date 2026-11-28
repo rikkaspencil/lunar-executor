@@ -9,7 +9,7 @@ Single source of truth for what is verified, what is not, and what blocks the go
 | eUNC | 193/195 = 98.97% | scripts/eunc-run.ps1, retries on launch stalls | docs/evidence/eunc-2026-11-28-run17.txt, docs/eunc/history.jsonl |
 | UNC | median 46-47 of 83 (~56%) | scripts/unc-run.ps1 (median of N) | docs/evidence/unc-*.txt, docs/unc/history.jsonl |
 | Myriad | no completed score | suite loads and spawns tests in place 79035306837882, but the place handshake never returns | docs/evidence/unc-*.txt notes |
-| sUNC | not run | test place requires the Discord-gated link | n/a |
+| sUNC | not run | test place <sunc-place-id> does not accept the join (client falls back to the default place); the self-contained mirror suite loads but printed no verified result | docs/evidence/sunc-attempts-2026-11-28.txt |
 
 Rules in use:
 
