@@ -16,6 +16,12 @@ namespace module::core::graphics::ui::ui_settings
         int   ui_keybind = 0x2D;         // VK_INSERT
         bool  output_auto_scroll = true;
         bool  confirm_unload = true;
+
+        // Madium shell behaviour (ui/madium_shell.cpp). Persisted under the same
+        // LunarUISettings.json so a reload keeps them.
+        bool  confirm_before_run = true;   // ask before queueing a script
+        bool  auto_clear_console = false;  // clear output on every run
+        bool  show_fps_status = true;      // frame rate in the shell status bar
     };
 
     struct keybind_entry_t

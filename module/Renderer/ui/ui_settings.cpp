@@ -60,6 +60,9 @@ namespace module::core::graphics::ui::ui_settings
             if (j.contains(("ui_enabled")))         g_settings.ui_enabled = j[("ui_enabled")].get<bool>();
             if (j.contains(("output_auto_scroll"))) g_settings.output_auto_scroll = j[("output_auto_scroll")].get<bool>();
             if (j.contains(("confirm_unload")))     g_settings.confirm_unload = j[("confirm_unload")].get<bool>();
+            if (j.contains(("confirm_before_run"))) g_settings.confirm_before_run = j[("confirm_before_run")].get<bool>();
+            if (j.contains(("auto_clear_console"))) g_settings.auto_clear_console = j[("auto_clear_console")].get<bool>();
+            if (j.contains(("show_fps_status")))    g_settings.show_fps_status = j[("show_fps_status")].get<bool>();
 
             if (j.contains(("accent")) && j[("accent")].is_array() && j[("accent")].size() == 4)
             {
@@ -84,6 +87,9 @@ namespace module::core::graphics::ui::ui_settings
             j[("ui_enabled")] = g_settings.ui_enabled;
             j[("output_auto_scroll")] = g_settings.output_auto_scroll;
             j[("confirm_unload")] = g_settings.confirm_unload;
+            j[("confirm_before_run")] = g_settings.confirm_before_run;
+            j[("auto_clear_console")] = g_settings.auto_clear_console;
+            j[("show_fps_status")] = g_settings.show_fps_status;
             j[("accent")] = { g_settings.accent[0], g_settings.accent[1], g_settings.accent[2], g_settings.accent[3] };
 
             std::ofstream file(settings_file(), std::ios::out | std::ios::trunc | std::ios::binary);

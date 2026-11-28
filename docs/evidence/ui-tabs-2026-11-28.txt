@@ -1,0 +1,23 @@
+Madium shell tabs implemented (2026-11-28)
+
+Implemented by a dedicated UI subagent, reviewed and verified by the lead in a live client.
+
+Scripts tab: scans <module dir>\workspace\scripts recursively plus loose .lua files in the
+workspace root, case-insensitive, 8 MiB cap with a logged refusal. Rows show name,
+workspace-relative path and size; header shows the scanned path and the file count with a
+Refresh button. Clicking a row loads it into the editor and switches to Executor; per-row Run
+re-reads the file and goes through the Run gate. Rescans only on tab entry and Refresh.
+
+Settings tab: Confirm before Run (modal with origin, size, first-line preview; Escape and X
+cancel and leave the queue empty), Auto-clear console (empties log_mgr on run, new queued
+line survives), Show FPS in status bar. All persisted in LunarUISettings.json.
+
+Console tab: filter box plus Clear bound to log_mgr (the same buffer Log_Internal appends
+to), line counter and a no-match state.
+
+Verification:
+- live client screenshots: ui-tabs-2026-11-28.png (shell), ui-scripts-tab-2026-11-28.png
+  (2 .lua files listed and loadable), ui-settings-tab-2026-11-28.png (three new toggles)
+- build: Module.vcxproj Release x64 clean
+- UNC after the change: one valid run 67/83 with two launch stalls
+- eUNC after the change: 193/195 = 98.97% (EUNC|SUM total=195 pass=193)

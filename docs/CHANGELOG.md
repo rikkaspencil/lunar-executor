@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.14.0
+
+### Added
+- Scripts tab lists real .lua files from the workspace scripts folder and loads them into the editor
+- Settings tab toggles: Confirm before Run, Auto-clear console, Show FPS in status bar (persisted)
+- Confirm before Run modal with origin, size and first-line preview; Escape cancels
+- Console filter counter and no-match state
+
+### Changed
+- Scripts tab rescans only on tab entry and Refresh, so it stays frame-cheap
+
+
 ## v0.5.0
 
 Added

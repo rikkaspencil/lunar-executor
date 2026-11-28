@@ -7,15 +7,20 @@
 
 #include <windows.h>
 
+#include <algorithm>
 #include <atomic>
 #include <cctype>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <mutex>
 #include <string>
 #include <thread>
+#include <utility>
 #include <vector>
 
 #include <lstate.h>
@@ -68,27 +73,14 @@ namespace module::core::graphics::ui::madium
             icon_console
         };
 
-        struct script_entry
+        // One .lua file found in the executor workspace. The Scripts page lists
+        // these, never a hardcoded snippet list.
+        struct script_file
         {
-            const char* name;
-            const char* description;
-            const char* source;
-        };
-
-        const script_entry k_scripts[] =
-        {
-            { "Hello World", "Minimal print to verify execution",
-              "print(\"hello from Madium\")" },
-            { "Place Info", "Print place id, job id and player count",
-              "local players = game:GetService(\"Players\")\nprint(game.PlaceId, game.JobId, #players:GetPlayers())" },
-            { "Player List", "List every player in the server",
-              "local players = game:GetService(\"Players\")\nfor _, p in ipairs(players:GetPlayers()) do\n    print(p.Name, p.UserId)\nend" },
-            { "Infinite Yield", "Load the Infinite Yield admin suite",
-              "loadstring(game:HttpGet(\"https://raw.githubusercontent.com/EdgeIY/infiniteyield/master/source\"))()" },
-            { "Dex Explorer", "Load Dex, the instance explorer",
-              "loadstring(game:HttpGet(\"https://raw.githubusercontent.com/infyiff/backup/main/dex.lua\"))()" },
-            { "UNC Check", "Run the unified naming convention environment check",
-              "loadstring(game:HttpGet(\"https://raw.githubusercontent.com/unified-naming-convention/NamingStandard/refs/heads/main/UNCCheckEnv.lua\"))()" },
+            std::string name;   // file name
+            std::string label;  // path relative to the workspace root
+            std::string path;   // absolute path used to read the file
+            unsigned long long size = 0;
         };
 
         struct shell_state_t
@@ -105,6 +97,18 @@ namespace module::core::graphics::ui::madium
             int last_frame = 0;
             char filter[96] = {};
             char status[192] = "idle";
+
+            // Scripts page: .lua files scanned from the executor workspace.
+            std::vector<script_file> scripts;
+            bool scripts_dirty = true;
+            std::string scripts_root;
+            std::string scripts_error;
+
+            // Run confirmation (Settings -> Confirm before Run).
+            std::string pending_source;
+            std::string pending_origin;
+            bool confirm_requested = false;
+
             TextEditor editor;
         };
 
@@ -365,6 +369,123 @@ namespace module::core::graphics::ui::madium
             });
         }
 
+        int count_filtered_logs(const char* filter)
+        {
+            const bool has_filter = filter && filter[0] != '\0';
+            int n = 0;
+            log_mgr.for_each([&](const LogEntry& e)
+            {
+                if (!e.visible)
+                    return;
+                if (has_filter && e.content.find(filter) == std::string::npos)
+                    return;
+                ++n;
+            });
+            return n;
+        }
+
+        std::string lower_copy(std::string value)
+        {
+            for (char& c : value)
+                c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+            return value;
+        }
+
+        bool is_lua_file(const std::filesystem::path& path)
+        {
+            return lower_copy(path.extension().string()) == ".lua";
+        }
+
+        bool read_text_file(const std::string& path, std::string& out, std::string& error)
+        {
+            std::ifstream file(path, std::ios::in | std::ios::binary);
+            if (!file.is_open())
+            {
+                error = "cannot open the file";
+                return false;
+            }
+
+            std::string data((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+            if (file.bad())
+            {
+                error = "read failed";
+                return false;
+            }
+            if (data.size() > (8u * 1024u * 1024u))
+            {
+                error = "file is larger than 8 MiB";
+                return false;
+            }
+
+            out.swap(data);
+            return true;
+        }
+
+        void add_script_file(const std::filesystem::path& workspace, const std::filesystem::path& path)
+        {
+            script_file entry;
+            entry.name = path.filename().string();
+            entry.path = path.string();
+
+            std::error_code ec;
+            const std::filesystem::path relative = std::filesystem::relative(path, workspace, ec);
+            entry.label = (!ec && !relative.empty()) ? relative.generic_string() : entry.name;
+
+            const auto size = std::filesystem::file_size(path, ec);
+            entry.size = ec ? 0ull : static_cast<unsigned long long>(size);
+
+            g_state.scripts.push_back(std::move(entry));
+        }
+
+        // Scans <workspace>\scripts recursively plus .lua files dropped straight into
+        // the workspace root. Called when the Scripts page opens or Refresh is pressed,
+        // never per frame.
+        void refresh_workspace_scripts()
+        {
+            g_state.scripts.clear();
+            g_state.scripts_error.clear();
+            g_state.scripts_root.clear();
+
+            const std::filesystem::path workspace = Shared::workspace_folder;
+            if (workspace.empty())
+            {
+                g_state.scripts_error = "workspace folder is not resolved yet";
+                g_state.scripts_dirty = true;   // retry next frame
+                return;
+            }
+
+            g_state.scripts_dirty = false;
+
+            std::error_code ec;
+            const std::filesystem::path scripts_root = workspace / ("scripts");
+            g_state.scripts_root = scripts_root.string();
+
+            if (std::filesystem::is_directory(scripts_root, ec))
+            {
+                for (std::filesystem::recursive_directory_iterator it(scripts_root, ec), end;
+                     !ec && it != end; it.increment(ec))
+                {
+                    if (!it->is_regular_file(ec))
+                        continue;
+                    if (is_lua_file(it->path()))
+                        add_script_file(workspace, it->path());
+                }
+            }
+
+            ec.clear();
+            for (std::filesystem::directory_iterator it(workspace, ec), end;
+                 !ec && it != end; it.increment(ec))
+            {
+                if (!it->is_regular_file(ec))
+                    continue;
+                if (is_lua_file(it->path()))
+                    add_script_file(workspace, it->path());
+            }
+
+            std::sort(g_state.scripts.begin(), g_state.scripts.end(),
+                [](const script_file& a, const script_file& b) { return lower_copy(a.name) < lower_copy(b.name); });
+        }
+
         void run_source(const std::string& source, const char* origin)
         {
             bool blank = true;
@@ -384,6 +505,9 @@ namespace module::core::graphics::ui::madium
                 return;
             }
 
+            if (usettings::settings().auto_clear_console)
+                log_mgr.clear_log_info();
+
             {
                 std::lock_guard<std::mutex> lock(Shared::ExecutionRequestsMutex);
                 globals.execution_queue.push_back(source);
@@ -394,6 +518,123 @@ namespace module::core::graphics::ui::madium
                      (origin && origin[0]) ? origin : "editor");
             set_status(buf);
             log_mgr.add_log(std::string("[madium] ") + buf, IM_COL32(126, 176, 255, 255));
+        }
+
+        void open_script_in_editor(const script_file& file)
+        {
+            std::string source;
+            std::string error;
+            if (!read_text_file(file.path, source, error))
+            {
+                char buf[256];
+                snprintf(buf, sizeof(buf), "could not load %s: %s", file.name.c_str(), error.c_str());
+                set_status(buf);
+                log_mgr.add_log(std::string("[madium] ") + buf, IM_COL32(242, 117, 117, 255));
+                return;
+            }
+
+            g_state.editor.SetText(source);
+            g_state.tab = shell_tab::executor;
+
+            char buf[256];
+            snprintf(buf, sizeof(buf), "loaded %s (%d bytes)", file.label.c_str(), (int)source.size());
+            set_status(buf);
+            log_mgr.add_log(std::string("[madium] ") + buf, IM_COL32(126, 176, 255, 255));
+        }
+
+        // Every Run action goes through here so "Confirm before Run" has exactly one
+        // gate. With the setting off the source is queued immediately.
+        void request_run(const std::string& source, const char* origin)
+        {
+            if (usettings::settings().confirm_before_run)
+            {
+                g_state.pending_source = source;
+                g_state.pending_origin = (origin && origin[0]) ? origin : "editor";
+                g_state.confirm_requested = true;
+                set_status("waiting for run confirmation");
+                return;
+            }
+
+            run_source(source, origin);
+        }
+
+        void draw_run_confirm(float s)
+        {
+            constexpr const char* popup_id = "##madium_run_confirm";
+
+            if (g_state.confirm_requested)
+            {
+                ImGui::OpenPopup(popup_id);
+                g_state.confirm_requested = false;
+            }
+
+            bool keep_open = true;
+            if (ImGui::BeginPopupModal(popup_id, &keep_open,
+                                       ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_AlwaysAutoResize))
+            {
+                ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(k_text));
+                ImGui::TextUnformatted("Run this script?");
+                ImGui::PopStyleColor();
+
+                ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(k_text_dim));
+                ImGui::Text("%s, %d bytes", g_state.pending_origin.c_str(), (int)g_state.pending_source.size());
+                ImGui::PopStyleColor();
+
+                std::string preview;
+                bool preview_cut = false;
+                for (size_t i = 0; i < g_state.pending_source.size(); ++i)
+                {
+                    const char c = g_state.pending_source[i];
+                    if (c == '\r' || c == '\n')
+                    {
+                        if (!preview.empty())
+                            break;
+                        continue;
+                    }
+                    if (preview.size() >= 72)
+                    {
+                        preview_cut = true;
+                        break;
+                    }
+                    preview.push_back(c);
+                }
+                if (preview_cut)
+                    preview += " ...";
+
+                ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(k_text_faint));
+                ImGui::TextUnformatted(preview.c_str());
+                ImGui::PopStyleColor();
+
+                ImGui::Spacing();
+                ImGui::Separator();
+                ImGui::Spacing();
+
+                const ImVec2 buttons(112.f * s, 30.f * s);
+                if (accent_button("Run", buttons))
+                {
+                    run_source(g_state.pending_source, g_state.pending_origin.c_str());
+                    g_state.pending_source.clear();
+                    g_state.pending_origin.clear();
+                    ImGui::CloseCurrentPopup();
+                }
+                ImGui::SameLine();
+                if (ghost_button("Cancel", buttons) || ImGui::IsKeyPressed(ImGuiKey_Escape))
+                {
+                    g_state.pending_source.clear();
+                    g_state.pending_origin.clear();
+                    set_status("run cancelled");
+                    ImGui::CloseCurrentPopup();
+                }
+
+                ImGui::EndPopup();
+            }
+
+            if ((!keep_open || !ImGui::IsPopupOpen(popup_id)) && !g_state.pending_source.empty())
+            {
+                g_state.pending_source.clear();
+                g_state.pending_origin.clear();
+                set_status("run cancelled");
+            }
         }
 
         void ensure_editor()
@@ -558,7 +799,11 @@ namespace module::core::graphics::ui::madium
                 {
                     ImGui::SetCursorScreenPos(ImVec2(wp.x, row_y));
                     if (sidebar_item(labels[i], labels[i], icons[i], (int)g_state.tab == i, rail_w, s))
+                    {
                         g_state.tab = (shell_tab)i;
+                        if (g_state.tab == shell_tab::scripts)
+                            g_state.scripts_dirty = true;
+                    }
                     row_y += 50.f * s;
                 }
             }
@@ -588,7 +833,10 @@ namespace module::core::graphics::ui::madium
             dl->AddText(ImVec2(wp.x + 112.f * s, ty), fc(k_text_faint), buf);
 
             char right[128];
-            snprintf(right, sizeof(right), "INSERT or RightCtrl   %s   %.0f fps", k_version, ImGui::GetIO().Framerate);
+            if (usettings::settings().show_fps_status)
+                snprintf(right, sizeof(right), "INSERT or RightCtrl   %s   %.0f fps", k_version, ImGui::GetIO().Framerate);
+            else
+                snprintf(right, sizeof(right), "INSERT or RightCtrl   %s", k_version);
             const ImVec2 rs = ImGui::CalcTextSize(right);
             dl->AddText(ImVec2(wp.x + ws.x - 12.f * s - rs.x, ty), fc(k_text_faint), right);
         }
@@ -636,7 +884,7 @@ namespace module::core::graphics::ui::madium
 
             ImGui::SetCursorScreenPos(ImVec2(x0 + inner_w - run_size.x, btn_y));
             if (accent_button("Run", run_size))
-                run_source(g_state.editor.GetText(), "editor");
+                request_run(g_state.editor.GetText(), "editor");
             {
                 const ImVec2 rmin = ImGui::GetItemRectMin();
                 const ImVec2 rmax = ImGui::GetItemRectMax();
@@ -729,23 +977,57 @@ namespace module::core::graphics::ui::madium
 
             if (open)
             {
+                if (g_state.scripts_dirty)
+                    refresh_workspace_scripts();
+
                 ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(k_text));
                 ImGui::TextUnformatted("Scripts");
                 ImGui::PopStyleColor();
+
                 ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(k_text_dim));
-                ImGui::TextUnformatted("Open loads a snippet into the editor. Run queues it immediately.");
+                if (!g_state.scripts_root.empty())
+                    ImGui::TextUnformatted(g_state.scripts_root.c_str());
+                else
+                    ImGui::TextUnformatted("Executor workspace scripts folder");
                 ImGui::PopStyleColor();
+
+                ImGui::Spacing();
+
+                const int count = (int)g_state.scripts.size();
+                char count_text[64];
+                snprintf(count_text, sizeof(count_text), "%d .lua file%s", count, count == 1 ? "" : "s");
+                ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(k_text));
+                ImGui::TextUnformatted(count_text);
+                ImGui::PopStyleColor();
+                ImGui::SameLine(0.f, 14.f * s);
+                if (ghost_button("Refresh", ImVec2(84.f * s, 24.f * s)))
+                    g_state.scripts_dirty = true;
+
+                if (!g_state.scripts_error.empty())
+                {
+                    ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(k_warn));
+                    ImGui::TextUnformatted(g_state.scripts_error.c_str());
+                    ImGui::PopStyleColor();
+                }
+
                 ImGui::Spacing();
                 ImGui::Spacing();
 
-                const int count = (int)(sizeof(k_scripts) / sizeof(k_scripts[0]));
+                if (count == 0)
+                {
+                    ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(k_text_faint));
+                    ImGui::TextUnformatted("No scripts found. Drop .lua files into the workspace scripts folder and press Refresh.");
+                    ImGui::PopStyleColor();
+                }
+
                 for (int i = 0; i < count; ++i)
                 {
                     ImGui::PushID(i);
-                    const script_entry& e = k_scripts[i];
+                    const script_file& file = g_state.scripts[i];
                     const ImVec2 rp = ImGui::GetCursorScreenPos();
                     const float row_w = ImGui::GetContentRegionAvail().x;
                     const float row_h = 58.f * s;
+                    const float open_w = ImMax(40.f * s, row_w - 136.f * s);
 
                     ImDrawList* dl = ImGui::GetWindowDrawList();
                     dl->AddRectFilled(ImVec2(rp.x, rp.y), ImVec2(rp.x + row_w, rp.y + row_h),
@@ -753,18 +1035,37 @@ namespace module::core::graphics::ui::madium
                     dl->AddRect(ImVec2(rp.x, rp.y), ImVec2(rp.x + row_w, rp.y + row_h),
                                 fc(IM_COL32(255, 255, 255, 14)), 9.f * s);
 
-                    ImGui::InvisibleButton("##row", ImVec2(row_w, row_h));
-                    dl->AddText(ImVec2(rp.x + 14.f * s, rp.y + 11.f * s), fc(k_text), e.name);
-                    dl->AddText(ImVec2(rp.x + 14.f * s, rp.y + 30.f * s), fc(k_text_dim), e.description);
+                    ImGui::InvisibleButton("##open", ImVec2(open_w, row_h));
+                    if (ImGui::IsItemHovered())
+                        dl->AddRectFilled(ImVec2(rp.x, rp.y), ImVec2(rp.x + open_w, rp.y + row_h),
+                                          fc(IM_COL32(255, 255, 255, 6)), 9.f * s);
+                    if (ImGui::IsItemClicked())
+                        open_script_in_editor(file);
+
+                    dl->AddText(ImVec2(rp.x + 14.f * s, rp.y + 11.f * s), fc(k_text), file.name.c_str());
+                    char meta[192];
+                    snprintf(meta, sizeof(meta), "%s   %.1f KiB", file.label.c_str(),
+                             (double)file.size / 1024.0);
+                    dl->AddText(ImVec2(rp.x + 14.f * s, rp.y + 30.f * s), fc(k_text_dim), meta);
 
                     if (mini_button("##run", "Run", ImVec2(rp.x + row_w - 66.f * s, rp.y + 14.f * s), 50.f * s, 30.f * s, s))
-                        run_source(e.source, e.name);
-                    if (mini_button("##open", "Open", ImVec2(rp.x + row_w - 124.f * s, rp.y + 14.f * s), 50.f * s, 30.f * s, s))
                     {
-                        g_state.editor.SetText(e.source);
-                        g_state.tab = shell_tab::executor;
-                        set_status("snippet loaded into editor");
+                        std::string source;
+                        std::string error;
+                        if (read_text_file(file.path, source, error))
+                        {
+                            request_run(source, file.name.c_str());
+                        }
+                        else
+                        {
+                            char buf[256];
+                            snprintf(buf, sizeof(buf), "could not load %s: %s", file.name.c_str(), error.c_str());
+                            set_status(buf);
+                            log_mgr.add_log(std::string("[madium] ") + buf, IM_COL32(242, 117, 117, 255));
+                        }
                     }
+                    if (mini_button("##load", "Load", ImVec2(rp.x + row_w - 124.f * s, rp.y + 14.f * s), 50.f * s, 30.f * s, s))
+                        open_script_in_editor(file);
 
                     ImGui::SetCursorScreenPos(ImVec2(rp.x, rp.y + row_h + 8.f * s));
                     ImGui::PopID();
@@ -832,6 +1133,26 @@ namespace module::core::graphics::ui::madium
                 }
                 ImGui::Checkbox("Keep console panel open", &g_state.console_open);
 
+                section_label("EXECUTION");
+
+                if (ImGui::Checkbox("Confirm before Run", &usettings::settings().confirm_before_run))
+                    usettings::save_settings();
+                ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(k_text_faint));
+                ImGui::TextUnformatted("Ask before a script is queued. Off queues immediately, no dialog.");
+                ImGui::PopStyleColor();
+
+                if (ImGui::Checkbox("Auto-clear console", &usettings::settings().auto_clear_console))
+                    usettings::save_settings();
+                ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(k_text_faint));
+                ImGui::TextUnformatted("Empty the console every time a script runs.");
+                ImGui::PopStyleColor();
+
+                if (ImGui::Checkbox("Show FPS in status bar", &usettings::settings().show_fps_status))
+                    usettings::save_settings();
+                ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(k_text_faint));
+                ImGui::TextUnformatted("Draw the live frame rate in the bottom status bar.");
+                ImGui::PopStyleColor();
+
                 section_label("WINDOW");
 
                 ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(k_text_dim));
@@ -878,7 +1199,7 @@ namespace module::core::graphics::ui::madium
                 ImGui::PopStyleColor();
                 ImGui::Spacing();
 
-                ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x - 230.f * s);
+                ImGui::SetNextItemWidth(ImMax(120.f * s, ImGui::GetContentRegionAvail().x - 320.f * s));
                 ImGui::InputTextWithHint("##filter", "Filter output...", g_state.filter, sizeof(g_state.filter));
                 ImGui::SameLine();
                 if (ghost_button("Clear", ImVec2(66.f * s, 28.f * s)))
@@ -899,6 +1220,15 @@ namespace module::core::graphics::ui::madium
                     ImGui::SetClipboardText(out.c_str());
                     set_status("console copied");
                 }
+                ImGui::SameLine();
+                {
+                    char lines[64];
+                    snprintf(lines, sizeof(lines), "%d / %d lines",
+                             count_filtered_logs(g_state.filter), count_logs());
+                    ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(k_text_faint));
+                    ImGui::TextUnformatted(lines);
+                    ImGui::PopStyleColor();
+                }
 
                 ImGui::Spacing();
 
@@ -907,8 +1237,12 @@ namespace module::core::graphics::ui::madium
                 if (ImGui::BeginChild("##madium_log_full", ImVec2(avail.x, avail.y), false, 0))
                 {
                     ImGui::SetCursorPos(ImVec2(12.f * s, 8.f * s));
-                    if (count_logs() == 0)
+                    const int total_lines = count_logs();
+                    const int shown_lines = count_filtered_logs(g_state.filter);
+                    if (total_lines == 0)
                         ImGui::TextDisabled("no output yet");
+                    else if (shown_lines == 0)
+                        ImGui::TextDisabled("no lines match the filter");
                     else
                         draw_log_lines(g_state.filter);
                     if (g_state.auto_scroll)
@@ -1004,6 +1338,8 @@ namespace module::core::graphics::ui::madium
                 }
                 ImGui::EndChild();
                 ImGui::PopStyleColor();
+
+                draw_run_confirm(s);
 
                 draw_status_bar(s, wp, ws);
             }
