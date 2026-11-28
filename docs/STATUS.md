@@ -7,7 +7,7 @@ Single source of truth for what is verified, what is not, and what blocks the go
 | Suite | Result | Method | Evidence |
 | --- | --- | --- | --- |
 | eUNC | 192-193 of 195 = 98.46-98.97% | scripts/eunc-run.ps1, retries on launch stalls | docs/eunc/history.jsonl |
-| UNC | median 55 of 83 (66.3%) | scripts/unc-run.ps1 (median of N) | docs/evidence/identity-env-fixes-2026-11-28.txt, docs/unc/history.jsonl |
+| UNC | median 56 of 83 (67.5%) | scripts/unc-run.ps1 (median of N) | docs/evidence/lz4-drawcache-2026-11-28.txt, docs/unc/history.jsonl |
 | Myriad | no completed score | suite loads and spawns tests in place 79035306837882, but the place handshake never returns | docs/evidence/unc-*.txt notes |
 | sUNC | not run | test place <sunc-place-id> does not accept the join (client falls back to the default place); the self-contained mirror suite loads but printed no verified result | docs/evidence/sunc-attempts-2026-11-28.txt |
 

@@ -1,0 +1,25 @@
+LZ4, drawing cache and render property work (2026-11-28)
+
+Added, with real behaviour:
+- lz4compress: emits a valid LZ4 raw block (literal-only block, correct token and
+  length extension encoding), interoperable with standard LZ4 block decoders.
+- lz4decompress: full LZ4 block decoder (token, literal and match copy, 255 chains,
+  overlapping match copy). Roundtrip verified by the suite.
+- cleardrawcache: calls the internal drawing clear entry (__ebdraw.clear), which clears
+  the C++ drawing object store; not a no-op.
+- getrenderproperty/setrenderproperty: real reads/writes on drawing object tables.
+- isrenderobj: recognises the bridge's drawing objects by their _id field.
+
+Attempted and reverted:
+- enabling Drawing.new('Image') by removing the type rejection caused two consecutive
+  suite stalls, so Image objects remain unsupported and the three Image-based render
+  tests (isrenderobj, getrenderproperty, setrenderproperty) still fail.
+
+UNC median (scripts/unc-run.ps1 -Runs 3, prelude43):
+  RUN=1 PASS=58
+  RUN=2 PASS=56
+  RUN=3 PASS=56
+  median 56/83 = 67.5% (previous committed 55/83 = 66.3%)
+
+Known regression to investigate: crypt.generatebytes and crypt.generatekey now fail;
+they passed in the 55/83 run before the lz4/prelude additions.
