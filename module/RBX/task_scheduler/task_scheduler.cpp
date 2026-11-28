@@ -4131,6 +4131,62 @@ static void RegisterEngineEnvironmentV8(lua_State* L)
     }
 }
 
+namespace
+{
+    std::mutex g_RenderQueueMutex;
+    std::string g_RenderQueuedSource;
+    bool g_RenderQueued = false;
+}
+
+void QueueRenderThreadScript(const std::string& Source)
+{
+    std::lock_guard<std::mutex> Lock(g_RenderQueueMutex);
+    g_RenderQueuedSource = Source;
+    g_RenderQueued = true;
+    LOGF("TaskScheduler", "render-queue: script queued (%zu bytes)", Source.size());
+}
+
+bool TryExecuteRenderThreadScript(lua_State* L)
+{
+    std::string Source;
+    {
+        std::lock_guard<std::mutex> Lock(g_RenderQueueMutex);
+        if (!g_RenderQueued)
+            return false;
+        g_RenderQueued = false;
+        Source = g_RenderQueuedSource;
+        g_RenderQueuedSource.clear();
+    }
+    if (!L)
+        return false;
+    LOGF("TaskScheduler", "render-queue: executing %zu bytes", Source.size());
+    try
+    {
+        PatchBytecodeAuth();
+        static const unsigned char kMagic[8] = { 0x52, 0x7A, 0x10, 0x4A, 0x5B, 0x32, 0x09, 0xE0 };
+        std::string Container;
+        Container.assign(reinterpret_cast<const char*>(kMagic), 8);
+        Container += Execution::CompileScript(Source);
+        struct BlobPair { const char* Data; unsigned long long Size; } Blob{ Container.data(), Container.size() };
+        const int Status = WrapperPOD(L, static_cast<void*>(&Blob), "=render");
+        LOGF("TaskScheduler", "render-queue: load status=%d", Status);
+        if (Status == LUA_OK)
+        {
+            using CallFn = void(__cdecl*)(lua_State*, int);
+            auto* Lp = reinterpret_cast<unsigned char*>(L);
+            const auto Top = *reinterpret_cast<unsigned long long*>(Lp + 0x80);
+            const auto Base = reinterpret_cast<unsigned char*>(GetModuleHandleW(nullptr));
+            reinterpret_cast<CallFn>(Base + 0x254D090)(L, 1);
+            (void)Top;
+        }
+    }
+    catch (...)
+    {
+        LOGF("TaskScheduler", "render-queue: threw");
+    }
+    return true;
+}
+
 static int __cdecl EnvLoadStringReal(lua_State* L)
 {
     try
@@ -4478,6 +4534,51 @@ static void RegisterEngineEnvironmentV13(lua_State* L)
     }
 }
 
+static int __cdecl EnvReadFileChunks(lua_State* L)
+{
+    try
+    {
+        const std::string Path = EngineArgString(L, 1);
+        std::ifstream In(Path, std::ios::binary);
+        if (!In)
+            return 0;
+        std::string Data((std::istreambuf_iterator<char>(In)), std::istreambuf_iterator<char>());
+        const size_t ChunkSize = 480;
+        int Count = 0;
+        for (size_t Offset = 0; Offset < Data.size() && Count < 2000; Offset += ChunkSize)
+        {
+            EnginePushString(L, Data.substr(Offset, ChunkSize));
+            ++Count;
+        }
+        return Count;
+    }
+    catch (...)
+    {
+        return 0;
+    }
+}
+
+static void RegisterEngineEnvironmentV14(lua_State* L)
+{
+    __try
+    {
+        EngineLuaLReg Regs[] = {
+            { "readfile_raw", &EnvReadFileChunks },
+            { nullptr, nullptr }
+        };
+        using RegFn = void(__cdecl*)(lua_State*, const char*, const EngineLuaLReg*);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, "exec11", Regs);
+        EnginePushGlobals(L);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, nullptr, Regs);
+        *reinterpret_cast<unsigned long long*>(reinterpret_cast<unsigned char*>(L) + 0x80) -= 16;
+        LOGF("TaskScheduler", "engine: readfile_raw chunked pusher registered");
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER)
+    {
+        LOGF("TaskScheduler", "engine: v14 registration threw 0x%lX", GetExceptionCode());
+    }
+}
+
 static bool TryMinimalDirect(lua_State* MainThread)
 {
     if (!MainThread)
@@ -4602,6 +4703,7 @@ static bool TryMinimalDirect(lua_State* MainThread)
                 RegisterEngineEnvironmentV11(MainThread);
                 RegisterEngineEnvironmentV12(MainThread);
                 RegisterEngineEnvironmentV13(MainThread);
+                RegisterEngineEnvironmentV14(MainThread);
                 EnginePushGlobals(MainThread);
                 RegisterClosureBridge(MainThread);
                 {
