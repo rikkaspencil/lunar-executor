@@ -4182,6 +4182,18 @@ static int __cdecl EnvLoadStringReal(lua_State* L)
     try
     {
         const std::string Source = EngineArgString(L, 1);
+        if (Source.size() >= 4)
+        {
+            const unsigned char* Head = reinterpret_cast<const unsigned char*>(Source.data());
+            const bool LuaBytecode = Source.size() >= 4 && Head[0] == 0x1B && Head[1] == 'L' && Head[2] == 'u' && Head[3] == 'a';
+            const bool EngineMagic = Head[0] == 0x52 && Head[1] == 0x7A && Head[2] == 0x10 && Head[3] == 0x4A;
+            if (LuaBytecode || EngineMagic)
+            {
+                EnginePushNilRaw(L);
+                EnginePushString(L, "loadstring: precompiled bytecode is not supported");
+                return 2;
+            }
+        }
         {
             PatchBytecodeAuth();
             static const unsigned char kMagicD[8] = { 0x52, 0x7A, 0x10, 0x4A, 0x5B, 0x32, 0x09, 0xE0 };
