@@ -4651,6 +4651,25 @@ static int __cdecl EnvGetIdentityNative(lua_State* L)
     return EnvGetThreadIdentity(L);
 }
 
+static void RegisterEngineEnvironmentV16(lua_State* L)
+{
+    __try
+    {
+        EngineLuaLReg Regs[] = {
+            { "isrbxactive", &EnvIsRbxActive },
+            { "isgameactive", &EnvIsRbxActive },
+            { nullptr, nullptr }
+        };
+        using RegFn = void(__cdecl*)(lua_State*, const char*, const EngineLuaLReg*);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, "exec13b", Regs);
+        EnginePushGlobals(L);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, nullptr, Regs);
+        *reinterpret_cast<unsigned long long*>(reinterpret_cast<unsigned char*>(L) + 0x80) -= 16;
+        LOGF("TaskScheduler", "engine: isrbxactive registered");
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER) {}
+}
+
 static void RegisterEngineEnvironmentV17(lua_State* L)
 {
     __try
@@ -4797,6 +4816,7 @@ static bool TryMinimalDirect(lua_State* MainThread)
                 RegisterEngineEnvironmentV13(MainThread);
                 RegisterEngineEnvironmentV14(MainThread);
                 RegisterEngineEnvironmentV15(MainThread);
+                RegisterEngineEnvironmentV16(MainThread);
                 EnginePushGlobals(MainThread);
                 RegisterClosureBridge(MainThread);
                 {
