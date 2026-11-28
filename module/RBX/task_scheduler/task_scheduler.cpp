@@ -3160,7 +3160,9 @@ static int __cdecl EnvHttpGet(lua_State* L)
             EnginePushNilRaw(L);
             return 1;
         }
-        EnginePushString(L, WinHttpGet(Url));
+        const std::string Body = WinHttpGet(Url);
+        LOGF("TaskScheduler", "httpget: url=%s size=%zu", Url.c_str(), Body.size());
+        EnginePushString(L, Body);
     }
     catch (...) { EnginePushNilRaw(L); }
     return 1;
@@ -3193,6 +3195,7 @@ static int __cdecl EnvReadFile(lua_State* L)
         return 1;
     }
     std::string Data((std::istreambuf_iterator<char>(In)), std::istreambuf_iterator<char>());
+    LOGF("TaskScheduler", "readfile: path=%s size=%zu", Path.c_str(), Data.size());
     EnginePushString(L, Data);
     return 1;
 }
@@ -4164,6 +4167,7 @@ static int __cdecl EnvLoadStringReal(lua_State* L)
         Container += Execution::CompileScript(Source);
         struct BlobPair { const char* Data; unsigned long long Size; } Blob{ Container.data(), Container.size() };
         const int Status = WrapperPOD(L2, static_cast<void*>(&Blob), "=engine");
+        LOGF("TaskScheduler", "loadstring: source=%zu bytecode=%zu status=%d", Source.size(), Container.size(), Status);
         if (Status != LUA_OK)
         {
             EnginePushNilRaw(L);
@@ -4206,6 +4210,50 @@ static void RegisterEngineEnvironmentV9(lua_State* L)
     __except (EXCEPTION_EXECUTE_HANDLER)
     {
         LOGF("TaskScheduler", "engine: loadstring bridge threw 0x%lX", GetExceptionCode());
+    }
+}
+
+static int __cdecl EnvHttpGetChunks(lua_State* L)
+{
+    try
+    {
+        const std::string Url = EngineArgString(L, 1);
+        if (Url.empty())
+            return 0;
+        const std::string Body = WinHttpGet(Url);
+        const size_t ChunkSize = 480;
+        int Count = 0;
+        for (size_t Offset = 0; Offset < Body.size() && Count < 2000; Offset += ChunkSize)
+        {
+            EnginePushString(L, Body.substr(Offset, ChunkSize));
+            ++Count;
+        }
+        return Count;
+    }
+    catch (...)
+    {
+        return 0;
+    }
+}
+
+static void RegisterEngineEnvironmentV10(lua_State* L)
+{
+    __try
+    {
+        EngineLuaLReg Regs[] = {
+            { "HttpGetRaw", &EnvHttpGetChunks },
+            { nullptr, nullptr }
+        };
+        using RegFn = void(__cdecl*)(lua_State*, const char*, const EngineLuaLReg*);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, "exec7", Regs);
+        EnginePushGlobals(L);
+        reinterpret_cast<RegFn>(EngineBase() + 0x255FF60)(L, nullptr, Regs);
+        *reinterpret_cast<unsigned long long*>(reinterpret_cast<unsigned char*>(L) + 0x80) -= 16;
+        LOGF("TaskScheduler", "engine: HttpGetRaw chunked pusher registered");
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER)
+    {
+        LOGF("TaskScheduler", "engine: HttpGetRaw registration threw 0x%lX", GetExceptionCode());
     }
 }
 
@@ -4329,6 +4377,7 @@ static bool TryMinimalDirect(lua_State* MainThread)
                 RegisterEngineEnvironmentV7(MainThread);
                 RegisterEngineEnvironmentV8(MainThread);
                 RegisterEngineEnvironmentV9(MainThread);
+                RegisterEngineEnvironmentV10(MainThread);
                 EnginePushGlobals(MainThread);
                 RegisterClosureBridge(MainThread);
                 {
